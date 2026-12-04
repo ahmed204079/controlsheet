@@ -35,7 +35,6 @@
       flex-direction: column;
     }
 
-    /* Top App Bar */
     .topbar {
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border);
@@ -153,7 +152,6 @@
       font-size: 0.78rem;
     }
 
-    /* Main Shell */
     .shell {
       display: grid;
       grid-template-columns: 245px 1fr;
@@ -161,7 +159,6 @@
       min-height: calc(100vh - 66px);
     }
 
-    /* Sidebar Navigation */
     .sidebar {
       background: var(--bg-surface);
       border-left: 1px solid var(--border);
@@ -198,7 +195,6 @@
       color: var(--primary);
     }
 
-    /* Workspace */
     .workspace {
       padding: 18px 20px 36px;
       max-width: 1480px;
@@ -231,7 +227,6 @@
       font-weight: 600;
     }
 
-    /* KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -264,7 +259,6 @@
       margin-top: 2px;
     }
 
-    /* Panels & Cards */
     .panel {
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -391,7 +385,47 @@
 
     .hidden { display: none !important; }
 
-    /* Printable Light Cards Inside Workspace */
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--primary);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-card h3 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .modal-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
     .print-sheet {
       background: #ffffff;
       color: #0f172a;
@@ -456,9 +490,7 @@
     }
 
     @media (max-width: 900px) {
-      .shell {
-        grid-template-columns: 1fr;
-      }
+      .shell { grid-template-columns: 1fr; }
       .sidebar {
         border-left: none;
         border-bottom: 1px solid var(--border);
@@ -470,7 +502,7 @@
     }
 
     @media print {
-      .topbar, .sidebar, .context-bar, .kpi-grid, .no-print {
+      .topbar, .sidebar, .context-bar, .kpi-grid, .no-print, .modal-backdrop {
         display: none !important;
       }
       body { background: #fff; color: #000; }
@@ -497,6 +529,23 @@
 </head>
 <body class="size-a4">
 
+  <!-- Password Modal -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="authTitle">تسجيل الدخول</h3>
+      <p id="authDesc">أدخل كلمة المرور للمتابعة.</p>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="authPassInput" placeholder="أدخل كلمة المرور..." onkeydown="if(event.key==='Enter') submitAuth();" />
+      </div>
+      <div id="authError" style="color: var(--danger); font-size: 0.8rem; margin-top: 6px; min-height: 18px;"></div>
+      <div class="modal-actions">
+        <button class="ghost" onclick="cancelAuth()">إلغاء</button>
+        <button onclick="submitAuth()">دخول</button>
+      </div>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="app-identity">
       <div class="app-logo">GUI</div>
@@ -512,10 +561,11 @@
         <option value="ar">العربية</option>
         <option value="en">English</option>
       </select>
-      <select id="roleSelect" onchange="applyRole()">
+      <select id="roleSelect" onchange="requestRoleSwitch()">
         <option value="admin">أدمن / كنترول</option>
         <option value="principal">مدير المدرسة (عرض وطباعة)</option>
       </select>
+      <button class="ghost sm admin-only" onclick="openChangePasswordsPrompt()">تغيير كلمات المرور</button>
       <button class="ghost sm" onclick="exportJSON()">تصدير JSON</button>
       <button class="danger sm admin-only" onclick="resetSystem()">إعادة ضبط</button>
     </div>
@@ -853,14 +903,19 @@
   </div>
 
   <script>
-    const STORE_KEY = "GUI_CONTROL_SYSTEM_V1_2026";
+    const STORE_KEY = "GUI_CONTROL_SYSTEM_V2_2026";
+    let pendingTargetRole = null;
+
+    function cloneObj(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
 
     function normAr(text) {
       if (!text) return "";
       return text
         .toString()
-        .replace(/[ً-ٰٟ]/g, "")
-        .replace(/ـ/g, "")
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/\u0640/g, "")
         .replace(/[أإآٱا]/g, "ا")
         .replace(/[ىي]/g, "ي")
         .replace(/[ةه]/g, "ه")
@@ -879,6 +934,10 @@
     const seedData = {
       lang: "ar",
       role: "admin",
+      passwords: {
+        admin: "Admin@2026",
+        principal: "Principal@2026"
+      },
       stages: {
         primary: {
           titleAr: "المرحلة الابتدائية (قرار 151 لسنة 2026)",
@@ -960,9 +1019,13 @@
     function loadDb() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.passwords) parsed.passwords = cloneObj(seedData.passwords);
+          return parsed;
+        }
       } catch (e) {}
-      return structuredClone(seedData);
+      return cloneObj(seedData);
     }
 
     function saveDb() {
@@ -985,6 +1048,68 @@
       }, 4500);
     }
 
+    function requestRoleSwitch() {
+      const sel = document.getElementById("roleSelect");
+      const target = sel.value;
+      if (target === db.role) return;
+
+      pendingTargetRole = target;
+      document.getElementById("authError").textContent = "";
+      document.getElementById("authPassInput").value = "";
+
+      if (target === "admin") {
+        document.getElementById("authTitle").textContent = "تسجيل الدخول كأدمن / رئيس الكنترول";
+        document.getElementById("authDesc").textContent = "أدخل كلمة مرور الأدمن للوصول الكامل للتعديل والحذف والاستيراد.";
+      } else {
+        document.getElementById("authTitle").textContent = "تسجيل الدخول كمدير المدرسة";
+        document.getElementById("authDesc").textContent = "أدخل كلمة مرور مدير المدرسة للدخول في وضع العرض والمراجعة والطباعة.";
+      }
+
+      document.getElementById("authModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("authPassInput").focus(), 50);
+    }
+
+    function cancelAuth() {
+      pendingTargetRole = null;
+      document.getElementById("roleSelect").value = db.role;
+      document.getElementById("authModal").classList.add("hidden");
+    }
+
+    function submitAuth() {
+      if (!pendingTargetRole) return;
+      const entered = document.getElementById("authPassInput").value;
+      const expected = db.passwords[pendingTargetRole];
+
+      if (entered === expected) {
+        db.role = pendingTargetRole;
+        pendingTargetRole = null;
+        document.getElementById("authModal").classList.add("hidden");
+        saveDb();
+        applyRoleVisuals();
+        refreshUI();
+        pushAlert(
+          db.role === "admin"
+            ? "تم تسجيل الدخول بصلاحية (أدمن / كنترول)."
+            : "تم تسجيل الدخول بصلاحية (مدير المدرسة — عرض وطباعة).",
+          "ok"
+        );
+      } else {
+        document.getElementById("authError").textContent = "كلمة المرور غير صحيحة.";
+      }
+    }
+
+    function openChangePasswordsPrompt() {
+      if (db.role !== "admin") return;
+      const newAdmin = prompt("أدخل كلمة مرور جديدة للأدمن (اتركه فارغًا للإبقاء على الحالية):", db.passwords.admin);
+      if (newAdmin && newAdmin.trim()) db.passwords.admin = newAdmin.trim();
+
+      const newPrincipal = prompt("أدخل كلمة مرور جديدة لمدير المدرسة (اتركه فارغًا للإبقاء على الحالية):", db.passwords.principal);
+      if (newPrincipal && newPrincipal.trim()) db.passwords.principal = newPrincipal.trim();
+
+      saveDb();
+      pushAlert("تم تحديث كلمات المرور بنجاح.", "ok");
+    }
+
     function showSection(secId) {
       document.querySelectorAll(".sec-panel").forEach((el) => el.classList.add("hidden"));
       document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
@@ -993,12 +1118,10 @@
       refreshUI();
     }
 
-    function applyRole() {
-      db.role = document.getElementById("roleSelect").value;
-      saveDb();
+    function applyRoleVisuals() {
+      document.getElementById("roleSelect").value = db.role;
       const readOnly = db.role === "principal";
       document.querySelectorAll(".admin-only").forEach((el) => el.classList.toggle("hidden", readOnly));
-      refreshUI();
     }
 
     function applyLang() {
@@ -1029,10 +1152,9 @@
     }
 
     function parseCsv(text) {
-      const clean = text.replace(/^﻿/, "").trim();
+      const clean = text.replace(/^\uFEFF/, "").trim();
       if (!clean) return [];
-      const lines = clean.split(/?
-/).filter((l) => l.trim().length > 0);
+      const lines = clean.split(/\r?\n/).filter((l) => l.trim().length > 0);
       const sep = lines[0].includes(";") ? ";" : ",";
       return lines.map((line) => line.split(sep).map((c) => c.replace(/^"|"$/g, "").trim()));
     }
@@ -1219,12 +1341,8 @@
     }
 
     function downloadStudentTemplate() {
-      const bom = "﻿";
-      const csv = "الاسم,رقم_الجلوس,اللجنة
-إبراهيم سامي,401,لجنة (1)
-آلاء محمود,402,لجنة (1)
-هبة أحمد,403,لجنة (1)
-";
+      const bom = "\uFEFF";
+      const csv = "الاسم,رقم_الجلوس,اللجنة\nإبراهيم سامي,401,لجنة (1)\nآلاء محمود,402,لجنة (1)\nهبة أحمد,403,لجنة (1)\n";
       const blob = new Blob([bom + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1234,14 +1352,12 @@
 
     function exportStudentsCsv() {
       const stg = curStage();
-      const bom = "﻿";
+      const bom = "\uFEFF";
       const sorted = [...stg.students].sort(cmpAr);
-      let csv = "الاسم,رقم_الجلوس,اللجنة
-";
+      let csv = "الاسم,رقم_الجلوس,اللجنة\n";
       sorted.forEach((s) => {
         const com = stg.committees.find((c) => c.id === s.comId);
-        csv += `"${s.name.replace(/"/g, '""')}","${s.seat}","${com ? com.name : ""}"
-`;
+        csv += `"${s.name.replace(/"/g, '""')}","${s.seat}","${com ? com.name : ""}"\n`;
       });
       const blob = new Blob([bom + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
@@ -1345,14 +1461,12 @@
 
     function downloadGradesTemplate() {
       const stg = curStage();
-      const bom = "﻿";
+      const bom = "\uFEFF";
       const sorted = [...stg.students].sort(cmpAr);
-      const head = ["رقم_الجلوس", "الاسم", ...stg.subjects.map((s) => s.name)].join(",") + "
-";
+      const head = ["رقم_الجلوس", "الاسم", ...stg.subjects.map((s) => s.name)].join(",") + "\n";
       const body = sorted
         .map((st) => [st.seat, `"${st.name.replace(/"/g, '""')}"`, ...stg.subjects.map((sub) => st.scores[sub.id] || 0)].join(","))
-        .join("
-");
+        .join("\n");
       const blob = new Blob([bom + head + body], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1659,8 +1773,9 @@
 
     function resetSystem() {
       if (!confirm("استعادة البيانات الافتراضية؟")) return;
-      db = structuredClone(seedData);
+      db = cloneObj(seedData);
       saveDb();
+      applyRoleVisuals();
       refreshUI();
       pushAlert("تمت إعادة الضبط.", "ok");
     }
@@ -1678,9 +1793,8 @@
     }
 
     document.getElementById("langSelect").value = db.lang || "ar";
-    document.getElementById("roleSelect").value = db.role || "admin";
+    applyRoleVisuals();
     applyLang();
-    applyRole();
     refreshUI();
   </script>
 </body>
