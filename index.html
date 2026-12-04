@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منظومة الكنترول المدرسي المتكاملة</title>
+  <title>منظومة الكنترول المدرسي — المرحلة الابتدائية (1 إلى 6)</title>
   <style>
     :root {
       --bg-canvas: #0f172a;
@@ -64,11 +64,11 @@
       place-items: center;
       font-weight: 800;
       color: #082f49;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
 
     .app-identity h1 {
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       font-weight: 700;
     }
 
@@ -104,7 +104,7 @@
       background: var(--ok);
     }
 
-    select, input, button {
+    select, input, textarea, button {
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-elevated);
@@ -114,7 +114,7 @@
       outline: none;
     }
 
-    select:focus, input:focus {
+    select:focus, input:focus, textarea:focus {
       border-color: var(--primary);
     }
 
@@ -154,7 +154,7 @@
 
     .shell {
       display: grid;
-      grid-template-columns: 245px 1fr;
+      grid-template-columns: 255px 1fr;
       flex: 1;
       min-height: calc(100vh - 66px);
     }
@@ -186,7 +186,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
 
     .nav-item.active {
@@ -197,7 +197,7 @@
 
     .workspace {
       padding: 18px 20px 36px;
-      max-width: 1480px;
+      max-width: 1500px;
       width: 100%;
     }
 
@@ -305,6 +305,17 @@
     .field label {
       font-size: 0.76rem;
       color: var(--text-muted);
+    }
+
+    .floor-rooms-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin: 10px 0 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border);
     }
 
     .table-box {
@@ -446,7 +457,7 @@
 
     .seat-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 12px;
     }
 
@@ -474,7 +485,7 @@
     }
 
     .blank-cell {
-      min-width: 78px;
+      min-width: 74px;
       height: 24px;
     }
 
@@ -546,10 +557,10 @@
 
   <header class="topbar">
     <div class="app-identity">
-      <div class="app-logo">الكنترول</div>
+      <div class="app-logo">ابتدائي</div>
       <div>
-        <h1 id="mainTitle">منظومة الكنترول المدرسي المتكاملة</h1>
-        <span id="mainSub">تأسيس المباني والأدوار والفصول • جداول (ترم أول / ثاني / دور ثاني) • فترتان وتداخل المراحل • فرز أبجدي وطباعة</span>
+        <h1 id="mainTitle">منظومة الكنترول المدرسي — المرحلة الابتدائية (1 إلى 6)</h1>
+        <span id="mainSub">تأسيس مبانٍ وأدوار بفصول مرنة • جداول (ترم أول / ثاني / دور ثاني) • فترتان وتداخل المراحل • درجات وتقييمات وألوان • PDF</span>
       </div>
     </div>
 
@@ -565,6 +576,7 @@
         <option value="principal">مدير المدرسة (عرض وطباعة)</option>
       </select>
       <button class="ghost sm admin-only" onclick="openChangePasswordsPrompt()">تغيير كلمات المرور</button>
+      <button class="ghost sm" onclick="window.print()">حفظ PDF / طباعة</button>
       <button class="danger sm admin-only" onclick="resetSystem()">إعادة ضبط</button>
     </div>
   </header>
@@ -573,7 +585,7 @@
     <aside class="sidebar no-print">
       <div class="nav-label">وحدات المنظومة</div>
       <button class="nav-item active" data-sec="sec-setup" onclick="showSection('sec-setup')">
-        <span>0. تأسيس المباني والفصول والتواريخ</span>
+        <span>0. البيانات الأساسية والمباني والتواريخ</span>
       </button>
       <button class="nav-item" data-sec="sec-committees" onclick="showSection('sec-committees')">
         <span>1. جداول الامتحانات واللجان</span>
@@ -582,24 +594,24 @@
         <span>2. المعلمون والاحتياطي والأمن</span>
       </button>
       <button class="nav-item" data-sec="sec-students" onclick="showSection('sec-students')">
-        <span>3. الطلاب والفرز و CSV</span>
+        <span>3. التلاميذ والفرز والنسخ السريع</span>
       </button>
       <button class="nav-item" data-sec="sec-grades" onclick="showSection('sec-grades')">
-        <span>4. رصد الدرجات والتلوين</span>
+        <span>4. رصد الدرجات والتقييمات والألوان</span>
       </button>
       <button class="nav-item" data-sec="sec-sheets" onclick="showSection('sec-sheets')">
-        <span>5. أوراق الرصد والشيتات والطباعة</span>
+        <span>5. الشيتات والإحصاء والشهادات و PDF</span>
       </button>
     </aside>
 
     <main class="workspace">
       <div class="context-bar no-print">
         <div class="context-group">
-          <label>المرحلة:</label>
+          <label>المرحلة / الصف:</label>
           <select id="stageSelect" onchange="refreshUI()">
-            <option value="primary">الابتدائية (قرار 151 لسنة 2026)</option>
-            <option value="prep">الإعدادية (قرار 137 / تعديل 230)</option>
-            <option value="sec">الثانوية (قرار 150 بكالوريا / 138 عام)</option>
+            <option value="primary">المرحلة الابتدائية (1 إلى 6 - قرار 151 لسنة 2026)</option>
+            <option value="prep">المرحلة الإعدادية (قرار 137 / تعديل 230)</option>
+            <option value="sec">المرحلة الثانوية (قرار 150 بكالوريا / 138 عام)</option>
           </select>
 
           <label>الدور / الترم:</label>
@@ -618,23 +630,30 @@
           <label>النوعية:</label>
           <select id="trackSelect" onchange="refreshUI()">
             <option value="ar">حكومي / عربي</option>
-            <option value="lg">لغات / إنجليزي</option>
+            <option value="lg">لغات / تجريبي</option>
           </select>
         </div>
 
         <div class="context-group">
+          <label>وضع العرض:</label>
+          <select id="displayStyleSelect" onchange="refreshUI()">
+            <option value="scores">درجات</option>
+            <option value="evals">تقييمات / تقديرات</option>
+            <option value="colors">ألوان / اسم اللون</option>
+          </select>
+
           <label>ورق الطباعة:</label>
           <select id="paperSelect" onchange="changePaper()">
             <option value="a4">A4</option>
             <option value="a3">A3</option>
           </select>
-          <button class="accent sm" onclick="window.print()">طباعة</button>
+          <button class="accent sm" onclick="window.print()">طباعة / PDF</button>
         </div>
       </div>
 
       <div class="kpi-grid no-print">
         <div class="kpi-card">
-          <div class="title">إجمالي الطلاب</div>
+          <div class="title">إجمالي التلاميذ</div>
           <div class="value" id="kpiStudents">0</div>
           <div class="sub">مرتبون أبجديًا</div>
         </div>
@@ -649,7 +668,7 @@
           <div class="sub" id="kpiAbsentSub">غياب: 0</div>
         </div>
         <div class="kpi-card">
-          <div class="title">نسبة النجاح الحالية</div>
+          <div class="title">نسبة النجاح / الإتقان</div>
           <div class="value" id="kpiPassRate">0%</div>
           <div class="sub" id="kpiAvgSub">المتوسط: 0%</div>
         </div>
@@ -657,13 +676,21 @@
 
       <div id="alertArea"></div>
 
-      <!-- SECTION 0: SETUP BUILDINGS, FLOORS, ROOMS & DATES -->
+      <!-- SECTION 0: BASIC DATA, BUILDINGS, FLEXIBLE FLOORS/ROOMS & DATES -->
       <section id="sec-setup" class="sec-panel">
         <div class="panel admin-only">
           <div class="panel-header">
-            <h2>تأسيس التواريخ والفاصل الزمني بين المواد</h2>
+            <h2>البيانات الأساسية للمدرسة والتواريخ والفاصل الزمني بين المواد</h2>
           </div>
           <div class="form-grid">
+            <div class="field">
+              <label>اسم المدرسة</label>
+              <input id="cfgSchoolName" value="مدرسة النور الابتدائية" onchange="saveSetupDates()" />
+            </div>
+            <div class="field">
+              <label>الإدارة التعليمية / المديرية</label>
+              <input id="cfgDirectorate" value="إدارة قنا التعليمية" onchange="saveSetupDates()" />
+            </div>
             <div class="field">
               <label>تاريخ اليوم (قابل للتعديل)</label>
               <input type="date" id="cfgSystemDate" onchange="saveSetupDates()" />
@@ -681,14 +708,11 @@
               <input type="number" id="cfgGapMinutes" min="0" max="180" step="5" value="30" onchange="saveSetupDates()" />
             </div>
           </div>
-          <p style="font-size:0.78rem;color:var(--text-muted);">
-            يُستخدم تاريخ اليوم في الكشوف والشهادات، ويُطبّق الفاصل الزمني الثابت (الافتراضي 30 دقيقة) تلقائيًا عند إضافة أكثر من مادة في نفس اليوم بنفس الفترة.
-          </p>
         </div>
 
         <div class="panel admin-only">
           <div class="panel-header">
-            <h2>تأسيس المباني والأدوار وعدد الفصول في كل دور</h2>
+            <h2>تأسيس المباني والأدوار بعدد فصول مرن (غير ثابت لكل دور)</h2>
           </div>
           <div class="form-grid">
             <div class="field">
@@ -697,23 +721,21 @@
             </div>
             <div class="field">
               <label>عدد الأدوار في المبنى</label>
-              <input type="number" id="inBldgFloors" min="1" max="10" value="3" />
+              <input type="number" id="inBldgFloors" min="1" max="10" value="3" oninput="rebuildFloorRoomInputs()" />
             </div>
             <div class="field">
-              <label>عدد الفصول في كل دور</label>
-              <input type="number" id="inBldgRoomsPerFloor" min="1" max="30" value="4" />
-            </div>
-            <div class="field">
-              <label>سعة الفصل / اللجنة (طالب)</label>
+              <label>سعة الفصل / اللجنة الافتراضية</label>
               <input type="number" id="inBldgRoomCap" min="5" max="60" value="25" />
             </div>
           </div>
-          <button onclick="addBuildingStructure()">إضافة المبنى وتوليد الفصول/اللجان تلقائيًا</button>
+
+          <div id="floorRoomsContainer" class="floor-rooms-box"></div>
+          <button onclick="addBuildingStructure()">إضافة المبنى وتوليد فصول كل دور حسب العدد المحدد</button>
         </div>
 
         <div class="panel printable-area">
           <div class="panel-header">
-            <h2>هيكل المباني والأدوار والفصول المؤسسة</h2>
+            <h2>هيكل المباني والأدوار وتوزيع الفصول غير الثابت</h2>
           </div>
           <div class="table-box">
             <table>
@@ -722,7 +744,7 @@
                   <th>#</th>
                   <th>المبنى</th>
                   <th>عدد الأدوار</th>
-                  <th>فصول كل دور</th>
+                  <th>تفاصيل فصول كل دور</th>
                   <th>إجمالي الفصول</th>
                   <th>سعة الفصل</th>
                   <th class="admin-only no-print">إجراءات</th>
@@ -770,7 +792,7 @@
         </div>
 
         <div class="panel printable-area">
-          <div class="panel-header"><h2>اللجان والفصول وتوزيع المباني والأدوار</h2></div>
+          <div class="panel-header"><h2>قوائم اللجان والفصول وتوزيع المباني والأدوار</h2></div>
           <div class="table-box">
             <table>
               <thead>
@@ -851,38 +873,43 @@
         </div>
       </section>
 
-      <!-- SECTION 3: STUDENTS -->
+      <!-- SECTION 3: STUDENTS & QUICK COPY -->
       <section id="sec-students" class="sec-panel hidden">
         <div class="two-col admin-only">
           <div class="panel">
             <div class="panel-header">
-              <h2>إضافة طالب</h2>
-              <button class="accent sm" onclick="autoSortAndAssign()">فرز أبجدي وتوزيع تلقائي</button>
+              <h2>إضافة تلميذ</h2>
+              <button class="accent sm" onclick="autoSortAndAssign()">ترتيب أبجدي وتوزيع تلقائي</button>
             </div>
             <div class="form-grid">
-              <div class="field"><label>اسم الطالب</label><input id="inStuName" placeholder="إبراهيم أحمد / آلاء هدى" /></div>
+              <div class="field"><label>اسم التلميذ</label><input id="inStuName" placeholder="إبراهيم أحمد / آلاء هدى" /></div>
               <div class="field"><label>رقم الجلوس</label><input id="inStuSeat" placeholder="1005" /></div>
               <div class="field"><label>اللجنة / الفصل</label><select id="inStuCom"></select></div>
             </div>
-            <button onclick="addStudent()">إضافة طالب</button>
+            <button onclick="addStudent()">إضافة تلميذ</button>
           </div>
 
           <div class="panel">
             <div class="panel-header">
-              <h2>استيراد CSV / Excel</h2>
+              <h2>النسخ السريع من ملف قديم أو جدول (في ثوانٍ)</h2>
               <button class="ghost sm" onclick="downloadStudentTemplate()">تحميل نموذج CSV</button>
             </div>
-            <div class="field">
-              <label>ملف CSV (الاسم,رقم_الجلوس,اللجنة)</label>
-              <input type="file" id="inStudentCsv" accept=".csv,.txt" onchange="importStudentCsv(event)" />
+            <div class="field" style="margin-bottom:8px;">
+              <label>الصق أسماء وأرقام جلوس (سطر لكل تلميذ: الاسم ، رقم الجلوس ، اللجنة)</label>
+              <textarea id="quickPasteBox" rows="3" placeholder="إبراهيم سامي, 501, مبنى أ - الدور 1 - فصل 1&#10;آلاء محمود, 502, مبنى أ - الدور 1 - فصل 1"></textarea>
+            </div>
+            <div class="context-group">
+              <button class="accent sm" onclick="applyQuickPaste()">نسخ سريع الآن</button>
+              <input type="file" id="inStudentCsv" accept=".csv,.txt" onchange="importStudentCsv(event)" style="max-width:210px;" />
             </div>
           </div>
         </div>
 
         <div class="panel printable-area">
           <div class="panel-header">
-            <h2>كشف الطلاب المرتب أبجديًا</h2>
+            <h2>كشوف مناداة التلاميذ وقوائم الفصول (مرتبة أبجديًا)</h2>
             <div class="context-group no-print">
+              <button class="accent sm" onclick="autoSortAndAssign()">ترتيب أبجدي بضغطة واحدة</button>
               <button class="ghost sm" onclick="exportStudentsCsv()">تصدير CSV</button>
               <input id="stuSearchBox" placeholder="بحث..." oninput="renderStudents()" style="max-width: 190px;" />
             </div>
@@ -890,7 +917,7 @@
           <div class="table-box">
             <table>
               <thead>
-                <tr><th>م</th><th>رقم الجلوس</th><th>الاسم</th><th>اللجنة / الفصل</th><th>المبنى / الدور</th><th class="admin-only no-print">حذف</th></tr>
+                <tr><th>م</th><th>رقم الجلوس</th><th>اسم التلميذ</th><th>اللجنة / الفصل</th><th>المبنى / الدور</th><th class="admin-only no-print">حذف</th></tr>
               </thead>
               <tbody id="stuBody"></tbody>
             </table>
@@ -898,16 +925,16 @@
         </div>
       </section>
 
-      <!-- SECTION 4: GRADES -->
+      <!-- SECTION 4: GRADES, EVALUATIONS & COLORS -->
       <section id="sec-grades" class="sec-panel hidden">
         <div class="two-col admin-only">
           <div class="panel">
-            <div class="panel-header"><h2>إضافة مادة دراسية</h2></div>
+            <div class="panel-header"><h2>إضافة مادة دراسية أو نشاط</h2></div>
             <div class="form-grid">
-              <div class="field"><label>اسم المادة</label><input id="inSubName" placeholder="العلوم" /></div>
+              <div class="field"><label>اسم المادة / النشاط</label><input id="inSubName" placeholder="التربية الفنية / العلوم" /></div>
               <div class="field"><label>النهاية العظمى</label><input id="inSubMax" type="number" value="100" min="10" max="500" /></div>
             </div>
-            <button onclick="addSubject()">إضافة مادة</button>
+            <button onclick="addSubject()">إضافة مادة / نشاط</button>
           </div>
 
           <div class="panel">
@@ -924,52 +951,48 @@
 
         <div class="panel printable-area">
           <div class="panel-header">
-            <h2>رصد الدرجات والتلوين التلقائي</h2>
+            <h2>كشوف درجات المواد والأنشطة والتقييمات والألوان</h2>
             <select id="gradeModeSelect" class="no-print" onchange="renderGrades()">
               <option value="both">الدرجة + النسبة %</option>
-              <option value="score">الدرجة فقط</option>
-              <option value="pct">النسبة % فقط</option>
+              <option value="eval">تقييم / تقدير</option>
+              <option value="color">اللون واسم اللون</option>
             </select>
           </div>
           <div class="table-box" id="gradesTableWrap"></div>
         </div>
       </section>
 
-      <!-- SECTION 5: SHEETS & PRINTABLES -->
+      <!-- SECTION 5: ALL SHEETS, STATS, QUALITY, TOP 10, CERTIFICATES & PRINT -->
       <section id="sec-sheets" class="sec-panel hidden">
         <div class="panel">
           <div class="panel-header no-print">
-            <h2>أوراق رصد للمعلمين (مجمعة أو مادة على حدة)</h2>
+            <h2>شيت متكامل ونتيجة شاملة وبيان نجاح (درجات / تقييمات / ألوان)</h2>
             <div class="context-group">
-              <select id="sheetModeSelect" onchange="renderTeacherSheet()">
-                <option value="combined">ورقة مجمعة (جميع المواد)</option>
-                <option value="single">ورقة مستقلة لكل مادة</option>
-              </select>
-              <select id="sheetSubSelect" onchange="renderTeacherSheet()"></select>
-              <select id="sheetComSelect" onchange="renderTeacherSheet()"></select>
-              <button class="accent sm" onclick="window.print()">طباعة ورق الرصد</button>
+              <button class="sm" onclick="printWithSize('a4')">طباعة / PDF (A4)</button>
+              <button class="accent sm" onclick="printWithSize('a3')">طباعة / PDF (A3)</button>
             </div>
           </div>
-          <div id="teacherSheetArea" class="printable-area"></div>
+          <div id="controlSheetArea" class="printable-area"></div>
         </div>
 
-        <div class="panel printable-area">
-          <div class="panel-header">
-            <h2>شيت الكنترول العام</h2>
-            <div class="context-group no-print">
-              <button class="sm" onclick="printWithSize('a4')">A4</button>
-              <button class="accent sm" onclick="printWithSize('a3')">A3</button>
-            </div>
+        <div class="two-col printable-area">
+          <div class="panel">
+            <div class="panel-header"><h2>إحصاء عام وإحصاء الجودة</h2></div>
+            <div id="statsArea"></div>
           </div>
-          <div id="controlSheetArea"></div>
+
+          <div class="panel">
+            <div class="panel-header"><h2>العشرة الأوائل</h2></div>
+            <div id="topTenArea"></div>
+          </div>
         </div>
 
         <div class="panel">
           <div class="panel-header no-print">
-            <h2>بطاقات أرقام الجلوس</h2>
+            <h2>لاصقات أرقام الجلوس وأرقام الجلوس مع جدول الامتحانات</h2>
             <div class="context-group">
               <select id="seatFilterSelect" onchange="renderSeatCards()"></select>
-              <button class="accent sm" onclick="window.print()">طباعة البطاقات</button>
+              <button class="accent sm" onclick="window.print()">طباعة اللاصقات / الجدول</button>
             </div>
           </div>
           <div id="seatCardsArea" class="printable-area"></div>
@@ -977,21 +1000,10 @@
 
         <div class="panel">
           <div class="panel-header no-print">
-            <h2>كشف الملاحظة والتوقيعات لكل لجنة</h2>
-            <div class="context-group">
-              <select id="invigFilterSelect" onchange="renderInvigSheet()"></select>
-              <button class="accent sm" onclick="window.print()">طباعة الكشف</button>
-            </div>
-          </div>
-          <div id="invigArea" class="printable-area"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header no-print">
-            <h2>شهادات الطلاب</h2>
+            <h2>شهادات تقدير للأوائل وشهادات التلاميذ (درجات / تقييمات / ألوان)</h2>
             <div class="context-group">
               <select id="certSelect" onchange="renderCert()"></select>
-              <button class="accent sm" onclick="window.print()">طباعة الشهادة</button>
+              <button class="accent sm" onclick="window.print()">طباعة الشهادة / PDF</button>
             </div>
           </div>
           <div id="certArea" class="printable-area"></div>
@@ -1001,7 +1013,7 @@
   </div>
 
   <script>
-    const STORE_KEY = "SCHOOL_CONTROL_SYSTEM_V3_2026";
+    const STORE_KEY = "PRIMARY_CONTROL_SYSTEM_V4_2026";
     let pendingTargetRole = null;
 
     function cloneObj(obj) {
@@ -1058,23 +1070,26 @@
         principal: "Principal@2026"
       },
       setup: {
+        schoolName: "مدرسة النور الابتدائية",
+        directorate: "إدارة قنا التعليمية",
         systemDate: todayIso(),
         examStart: "2027-01-10",
         examEnd: "2027-01-24",
         gapMinutes: 30,
         buildings: [
-          { id: "b_a", name: "مبنى أ", floors: 3, roomsPerFloor: 3, roomCap: 25 },
-          { id: "b_b", name: "مبنى ب", floors: 2, roomsPerFloor: 3, roomCap: 25 }
+          { id: "b_a", name: "مبنى أ", floors: 3, roomsPerFloorList: [4, 3, 2], roomCap: 25 },
+          { id: "b_b", name: "مبنى ب", floors: 2, roomsPerFloorList: [5, 2], roomCap: 25 }
         ]
       },
       stages: {
         primary: {
-          titleAr: "المرحلة الابتدائية (قرار 151 لسنة 2026)",
+          titleAr: "المرحلة الابتدائية (1 إلى 6 - قرار 151 لسنة 2026)",
           subjects: [
             { id: "p1", name: "اللغة العربية", max: 100 },
             { id: "p2", name: "الرياضيات", max: 100 },
             { id: "p3", name: "العلوم", max: 100 },
-            { id: "p4", name: "اللغة الإنجليزية", max: 100 }
+            { id: "p4", name: "اللغة الإنجليزية", max: 100 },
+            { id: "p5", name: "الأنشطة والتربية الفنية", max: 50 }
           ],
           committees: [
             { id: "cp1", name: "مبنى أ - الدور 1 - فصل 1", bldg: "مبنى أ", floor: "الدور 1", cap: 25 },
@@ -1093,9 +1108,9 @@
             ]
           },
           students: [
-            { id: "sp1", seat: "101", name: "إبراهيم أحمد محمود", comId: "cp1", scores: { p1: 92, p2: 88, p3: 86, p4: 90 } },
-            { id: "sp2", seat: "102", name: "آلاء هدى حسن", comId: "cp1", scores: { p1: 75, p2: 68, p3: 62, p4: 79 } },
-            { id: "sp3", seat: "103", name: "طه مصطفى سعيد", comId: "cp2", scores: { p1: 44, p2: 52, p3: 47, p4: 55 } }
+            { id: "sp1", seat: "101", name: "إبراهيم أحمد محمود", comId: "cp1", scores: { p1: 94, p2: 90, p3: 88, p4: 92, p5: 47 } },
+            { id: "sp2", seat: "102", name: "آلاء هدى حسن", comId: "cp1", scores: { p1: 76, p2: 70, p3: 66, p4: 80, p5: 39 } },
+            { id: "sp3", seat: "103", name: "طه مصطفى سعيد", comId: "cp2", scores: { p1: 44, p2: 52, p3: 47, p4: 55, p5: 24 } }
           ],
           staff: [
             { id: "stp1", shift: "morning", name: "أ. هدى منصور", role: "ملاحظ لجنة", bldg: "مبنى أ", floor: "الدور 1", com: "مبنى أ - الدور 1 - فصل 1", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
@@ -1114,21 +1129,12 @@
           committees: [
             { id: "cm1", name: "مبنى أ - الدور 2 - فصل 2", bldg: "مبنى أ", floor: "الدور 2", cap: 24 }
           ],
-          timetables: {
-            term1: [
-              { day: "2027-01-10", shift: "evening", sub: "اللغة العربية", start: "14:00", dur: 150, bldg: "مبنى أ", sup: "أ. سعيد نبيل" }
-            ],
-            term2: [],
-            second_round: []
-          },
+          timetables: { term1: [], term2: [], second_round: [] },
           students: [
             { id: "sm1", seat: "201", name: "سلمى وليد عمر", comId: "cm1", scores: { m1: 74, m2: 54, m3: 36, m4: 52 } },
             { id: "sm2", seat: "202", name: "كريم أشرف علي", comId: "cm1", scores: { m1: 58, m2: 38, m3: 24, m4: 41 } }
           ],
-          staff: [
-            { id: "stm1", shift: "morning", name: "أ. سعيد نبيل", role: "مراقب", bldg: "مبنى أ", floor: "الدور 2", com: "مبنى أ - الدور 2 - فصل 2", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
-            { id: "stm2", shift: "morning", name: "أ. دعاء مجدي", role: "احتياطي", bldg: "مبنى أ", floor: "الدور 2", com: "احتياطي الدور الثاني", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
-          ]
+          staff: []
         },
         sec: {
           titleAr: "المرحلة الثانوية (قرار 150 بكالوريا / 138 عام)",
@@ -1141,21 +1147,12 @@
           committees: [
             { id: "ch1", name: "مبنى ب - الدور 1 - فصل 1", bldg: "مبنى ب", floor: "الدور 1", cap: 20 }
           ],
-          timetables: {
-            term1: [
-              { day: "2027-01-12", shift: "morning", sub: "الفيزياء", start: "09:00", dur: 180, bldg: "مبنى ب", sup: "أ. حسام الدين" }
-            ],
-            term2: [],
-            second_round: []
-          },
+          timetables: { term1: [], term2: [], second_round: [] },
           students: [
             { id: "sh1", seat: "301", name: "مريم ياسر فتحي", comId: "ch1", scores: { h1: 75, h2: 56, h3: 55, h4: 52 } },
             { id: "sh2", seat: "302", name: "عمر هاني جلال", comId: "ch1", scores: { h1: 42, h2: 35, h3: 28, h4: 30 } }
           ],
-          staff: [
-            { id: "sth1", shift: "morning", name: "أ. حسام الدين", role: "رئيس دور", bldg: "مبنى ب", floor: "الدور 1", com: "الدور الأول", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
-            { id: "sth2", shift: "morning", name: "أ. رامي صبري", role: "أمن", bldg: "مبنى ب", floor: "الدور 1", com: "بوابة المبنى ب", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
-          ]
+          staff: []
         }
       }
     };
@@ -1169,17 +1166,20 @@
           const parsed = JSON.parse(raw);
           if (!parsed.passwords) parsed.passwords = cloneObj(seedData.passwords);
           if (!parsed.setup) parsed.setup = cloneObj(seedData.setup);
+          if (!parsed.setup.schoolName) parsed.setup.schoolName = seedData.setup.schoolName;
+          if (!parsed.setup.directorate) parsed.setup.directorate = seedData.setup.directorate;
           if (!parsed.setup.systemDate) parsed.setup.systemDate = todayIso();
           if (typeof parsed.setup.gapMinutes !== "number") parsed.setup.gapMinutes = 30;
           if (!Array.isArray(parsed.setup.buildings)) parsed.setup.buildings = cloneObj(seedData.setup.buildings);
+          parsed.setup.buildings.forEach((b) => {
+            if (!Array.isArray(b.roomsPerFloorList)) {
+              b.roomsPerFloorList = Array.from({ length: b.floors || 1 }, () => b.roomsPerFloor || 3);
+            }
+          });
           Object.keys(seedData.stages).forEach((k) => {
             if (!parsed.stages[k]) parsed.stages[k] = cloneObj(seedData.stages[k]);
             if (!parsed.stages[k].timetables) {
-              parsed.stages[k].timetables = {
-                term1: Array.isArray(parsed.stages[k].timetable) ? parsed.stages[k].timetable : [],
-                term2: [],
-                second_round: []
-              };
+              parsed.stages[k].timetables = { term1: [], term2: [], second_round: [] };
             }
           });
           return parsed;
@@ -1272,10 +1272,10 @@
 
     function openChangePasswordsPrompt() {
       if (db.role !== "admin") return;
-      const newAdmin = prompt("أدخل كلمة مرور جديدة للأدمن (اتركه فارغًا للإبقاء على الحالية):", db.passwords.admin);
+      const newAdmin = prompt("أدخل كلمة مرور جديدة للأدمن:", db.passwords.admin);
       if (newAdmin && newAdmin.trim()) db.passwords.admin = newAdmin.trim();
 
-      const newPrincipal = prompt("أدخل كلمة مرور جديدة لمدير المدرسة (اتركه فارغًا للإبقاء على الحالية):", db.passwords.principal);
+      const newPrincipal = prompt("أدخل كلمة مرور جديدة لمدير المدرسة:", db.passwords.principal);
       if (newPrincipal && newPrincipal.trim()) db.passwords.principal = newPrincipal.trim();
 
       saveDb();
@@ -1302,11 +1302,8 @@
       document.documentElement.dir = en ? "ltr" : "rtl";
       document.documentElement.lang = en ? "en" : "ar";
       document.getElementById("mainTitle").textContent = en
-        ? "Integrated School Control System"
-        : "منظومة الكنترول المدرسي المتكاملة";
-      document.getElementById("mainSub").textContent = en
-        ? "Buildings & Rooms Setup • Term 1 / Term 2 / 2nd Round • Shifts & Stage Overlap • Sort & Print"
-        : "تأسيس المباني والأدوار والفصول • جداول (ترم أول / ثاني / دور ثاني) • فترتان وتداخل المراحل • فرز أبجدي وطباعة";
+        ? "Primary School Control System (Grades 1–6)"
+        : "منظومة الكنترول المدرسي — المرحلة الابتدائية (1 إلى 6)";
       saveDb();
       refreshUI();
     }
@@ -1324,6 +1321,8 @@
     }
 
     function syncSetupInputs() {
+      document.getElementById("cfgSchoolName").value = db.setup.schoolName || "";
+      document.getElementById("cfgDirectorate").value = db.setup.directorate || "";
       document.getElementById("cfgSystemDate").value = db.setup.systemDate || todayIso();
       document.getElementById("cfgExamStart").value = db.setup.examStart || "";
       document.getElementById("cfgExamEnd").value = db.setup.examEnd || "";
@@ -1331,36 +1330,58 @@
       if (!document.getElementById("inTtDay").value) {
         document.getElementById("inTtDay").value = db.setup.examStart || db.setup.systemDate || todayIso();
       }
+      if (!document.getElementById("floorRoomsContainer").innerHTML.trim()) {
+        rebuildFloorRoomInputs();
+      }
+    }
+
+    function rebuildFloorRoomInputs() {
+      const floors = Math.max(1, Math.min(10, parseInt(document.getElementById("inBldgFloors").value, 10) || 1));
+      const box = document.getElementById("floorRoomsContainer");
+      const prevVals = [...box.querySelectorAll("input")].map((i) => parseInt(i.value, 10) || 3);
+      let html = "";
+      for (let f = 1; f <= floors; f++) {
+        const defVal = prevVals[f - 1] ?? 3;
+        html += `<div class="field">
+          <label>عدد فصول الدور ${f}</label>
+          <input type="number" class="floor-room-count" data-floor="${f}" min="1" max="30" value="${defVal}" />
+        </div>`;
+      }
+      box.innerHTML = html;
     }
 
     function saveSetupDates() {
       if (db.role !== "admin") return;
+      db.setup.schoolName = document.getElementById("cfgSchoolName").value.trim() || "مدرسة النور الابتدائية";
+      db.setup.directorate = document.getElementById("cfgDirectorate").value.trim() || "إدارة قنا التعليمية";
       db.setup.systemDate = document.getElementById("cfgSystemDate").value || todayIso();
       db.setup.examStart = document.getElementById("cfgExamStart").value || "";
       db.setup.examEnd = document.getElementById("cfgExamEnd").value || "";
       const gap = parseInt(document.getElementById("cfgGapMinutes").value, 10);
       db.setup.gapMinutes = isNaN(gap) || gap < 0 ? 30 : gap;
       saveDb();
-      pushAlert("تم حفظ التواريخ والفاصل الزمني الثابت.", "ok");
+      pushAlert("تم حفظ البيانات الأساسية والتواريخ والفاصل الزمني الثابت.", "ok");
     }
 
     function addBuildingStructure() {
       if (db.role !== "admin") return;
       const name = document.getElementById("inBldgName").value.trim();
-      const floors = Math.max(1, parseInt(document.getElementById("inBldgFloors").value, 10) || 1);
-      const roomsPerFloor = Math.max(1, parseInt(document.getElementById("inBldgRoomsPerFloor").value, 10) || 1);
       const roomCap = Math.max(5, parseInt(document.getElementById("inBldgRoomCap").value, 10) || 25);
+      const roomInputs = [...document.querySelectorAll(".floor-room-count")];
+      const roomsPerFloorList = roomInputs.map((inp) => Math.max(1, parseInt(inp.value, 10) || 1));
+      const floors = roomsPerFloorList.length || 1;
       if (!name) return pushAlert("أدخل اسم المبنى (مثل: مبنى أ أو مبنى ب).", "err");
 
       const bId = "b_" + Date.now();
-      db.setup.buildings.push({ id: bId, name, floors, roomsPerFloor, roomCap });
+      db.setup.buildings.push({ id: bId, name, floors, roomsPerFloorList, roomCap });
 
       const stg = curStage();
-      for (let f = 1; f <= floors; f++) {
-        for (let r = 1; r <= roomsPerFloor; r++) {
+      let totalRoomsAdded = 0;
+      roomsPerFloorList.forEach((rCount, idx) => {
+        const f = idx + 1;
+        for (let r = 1; r <= rCount; r++) {
           const roomLabel = `${name} - الدور ${f} - فصل ${r}`;
-          const exists = stg.committees.some((c) => c.name === roomLabel);
-          if (!exists) {
+          if (!stg.committees.some((c) => c.name === roomLabel)) {
             stg.committees.push({
               id: `c_${Date.now()}_${f}_${r}`,
               name: roomLabel,
@@ -1368,13 +1389,14 @@
               floor: `الدور ${f}`,
               cap: roomCap
             });
+            totalRoomsAdded++;
           }
         }
-      }
+      });
 
       document.getElementById("inBldgName").value = "";
       saveDb();
-      pushAlert(`تم تأسيس (${name}) بعدد (${floors}) أدوار و(${floors * roomsPerFloor}) فصلًا للمرحلة الحالية.`, "ok");
+      pushAlert(`تم تأسيس (${name}) بعدد (${floors}) أدوار وبإجمالي (${totalRoomsAdded}) فصلًا حسب عدد فصول كل دور.`, "ok");
       refreshUI();
     }
 
@@ -1389,15 +1411,17 @@
       const tbody = document.getElementById("buildingsBody");
       tbody.innerHTML = "";
       db.setup.buildings.forEach((b, idx) => {
-        const totalRooms = b.floors * b.roomsPerFloor;
+        const list = Array.isArray(b.roomsPerFloorList) ? b.roomsPerFloorList : Array.from({ length: b.floors || 1 }, () => b.roomsPerFloor || 3);
+        const totalRooms = list.reduce((a, x) => a + x, 0);
+        const details = list.map((cnt, i) => `الدور ${i + 1}: <strong>${cnt}</strong> فصول`).join(" | ");
         const del = db.role === "admin"
           ? `<td class="admin-only no-print"><button class="danger sm" onclick="delBuilding('${b.id}')">حذف</button></td>`
           : "";
         tbody.innerHTML += `<tr>
           <td>${idx + 1}</td>
           <td><strong>${b.name}</strong></td>
-          <td>${b.floors}</td>
-          <td>${b.roomsPerFloor}</td>
+          <td>${list.length}</td>
+          <td style="text-align:right;">${details}</td>
           <td><span class="tag tag-info">${totalRooms} فصل</span></td>
           <td>${b.roomCap}</td>
           ${del}
@@ -1428,7 +1452,7 @@
       const fEl = document.getElementById(floorSelectId);
       if (!bEl || !fEl) return;
       const bObj = db.setup.buildings.find((b) => b.name === bEl.value);
-      const count = bObj ? bObj.floors : 3;
+      const count = bObj ? (Array.isArray(bObj.roomsPerFloorList) ? bObj.roomsPerFloorList.length : bObj.floors) : 3;
       const prev = fEl.value;
       let html = "";
       for (let i = 1; i <= count; i++) {
@@ -1490,13 +1514,9 @@
         const stgObj = db.stages[sKey];
         const rows = (stgObj.timetables && stgObj.timetables[curTermKey]) || [];
         rows.forEach((r) => {
-          if (r.day === day && (r.shift || "morning") === shift) {
-            if (sKey !== curStageKey) {
-              notes.push(`تداخل مرحلة: ${stgObj.titleAr.split(" ")[0]} (${r.sub})`);
-            }
-            if (r.bldg === bldg && sKey !== curStageKey) {
-              notes.push(`نفس المبنى (${bldg})`);
-            }
+          if (r.day === day && (r.shift || "morning") === shift && sKey !== curStageKey) {
+            notes.push(`تداخل مرحلة: ${stgObj.titleAr.split(" ")[1] || sKey} (${r.sub})`);
+            if (r.bldg === bldg) notes.push(`نفس المبنى (${bldg})`);
           }
         });
       });
@@ -1673,9 +1693,7 @@
       const stg = curStage();
       const sel = document.getElementById("inStuCom");
       if (!sel) return;
-      sel.innerHTML = stg.committees
-        .map((c) => `<option value="${c.id}">${c.name}</option>`)
-        .join("");
+      sel.innerHTML = stg.committees.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
     }
 
     function addStudent() {
@@ -1684,14 +1702,43 @@
       const name = document.getElementById("inStuName").value.trim();
       const seat = document.getElementById("inStuSeat").value.trim() || String(100 + stg.students.length + 1);
       const comId = document.getElementById("inStuCom").value || (stg.committees[0] && stg.committees[0].id);
-      if (!name) return pushAlert("أدخل اسم الطالب.", "err");
+      if (!name) return pushAlert("أدخل اسم التلميذ.", "err");
       const scores = {};
       stg.subjects.forEach((sub) => (scores[sub.id] = 0));
       stg.students.push({ id: "s_" + Date.now(), seat, name, comId, scores });
       document.getElementById("inStuName").value = "";
       document.getElementById("inStuSeat").value = "";
       saveDb();
-      pushAlert(`تمت إضافة الطالب (${name}).`, "ok");
+      pushAlert(`تمت إضافة التلميذ (${name}).`, "ok");
+      refreshUI();
+    }
+
+    function applyQuickPaste() {
+      if (db.role !== "admin") return;
+      const raw = document.getElementById("quickPasteBox").value || "";
+      const rows = parseCsv(raw);
+      if (!rows.length) return pushAlert("الصق بيانات التلاميذ أولًا.", "err");
+      const stg = curStage();
+      let added = 0;
+      rows.forEach((cols, i) => {
+        if (!cols[0]) return;
+        const name = cols[0];
+        const seat = cols[1] || String(500 + stg.students.length + i + 1);
+        const comMatch = stg.committees.find((c) => cols[2] && c.name.includes(cols[2]));
+        const scores = {};
+        stg.subjects.forEach((sub) => (scores[sub.id] = 0));
+        stg.students.push({
+          id: "s_" + Date.now() + "_" + i,
+          seat,
+          name,
+          comId: comMatch ? comMatch.id : (stg.committees[0] ? stg.committees[0].id : ""),
+          scores
+        });
+        added++;
+      });
+      document.getElementById("quickPasteBox").value = "";
+      saveDb();
+      pushAlert(`تم نسخ وإضافة (${added}) تلميذًا بسرعة.`, "ok");
       refreshUI();
     }
 
@@ -1749,7 +1796,7 @@
         });
         ev.target.value = "";
         saveDb();
-        pushAlert(`تم استيراد (${added}) طالبًا.`, "ok");
+        pushAlert(`تم استيراد (${added}) تلميذًا.`, "ok");
         refreshUI();
       };
       reader.readAsText(file, "UTF-8");
@@ -1771,7 +1818,7 @@
         used++;
       });
       saveDb();
-      pushAlert("تم الفرز الأبجدي وتوزيع الطلاب على الفصول/اللجان.", "ok");
+      pushAlert("تم الترتيب الأبجدي وتوزيع التلاميذ على الفصول/اللجان.", "ok");
       refreshUI();
     }
 
@@ -1805,7 +1852,7 @@
       const stg = curStage();
       const name = document.getElementById("inSubName").value.trim();
       const max = parseFloat(document.getElementById("inSubMax").value) || 100;
-      if (!name) return pushAlert("أدخل اسم المادة.", "err");
+      if (!name) return pushAlert("أدخل اسم المادة أو النشاط.", "err");
       const id = "sub_" + Date.now();
       stg.subjects.push({ id, name, max });
       stg.students.forEach((s) => (s.scores[id] = 0));
@@ -1854,7 +1901,7 @@
         });
         ev.target.value = "";
         saveDb();
-        pushAlert(`تم تحديث درجات (${count}) طالبًا.`, "ok");
+        pushAlert(`تم تحديث درجات (${count}) تلميذًا.`, "ok");
         refreshUI();
       };
       reader.readAsText(file, "UTF-8");
@@ -1882,6 +1929,27 @@
       return "g-low";
     }
 
+    function evalLabel(pct) {
+      if (pct >= 85) return "يفوق التوقعات (ممتاز)";
+      if (pct >= 65) return "يلبي التوقعات (جيد)";
+      if (pct >= 50) return "يلبي التوقعات أحيانًا";
+      return "بحاجة إلى دعم";
+    }
+
+    function colorNameLabel(pct) {
+      if (pct >= 85) return "أزرق (يفوق)";
+      if (pct >= 65) return "أخضر (يلبي)";
+      if (pct >= 50) return "أصفر (جزئي)";
+      return "أحمر (دعم)";
+    }
+
+    function formatDisplayByMode(sc, max, mode) {
+      const pct = (sc / (max || 1)) * 100;
+      if (mode === "eval") return evalLabel(pct);
+      if (mode === "color") return colorNameLabel(pct);
+      return `${sc} (${pct.toFixed(0)}%)`;
+    }
+
     function renderGrades() {
       const stg = curStage();
       const mode = document.getElementById("gradeModeSelect").value;
@@ -1890,7 +1958,7 @@
 
       let html = `<table><thead><tr><th>#</th><th>رقم الجلوس</th><th>الاسم</th>`;
       stg.subjects.forEach((sub) => (html += `<th>${sub.name}<br><small>(${sub.max})</small></th>`));
-      html += `<th>المجموع</th><th>النسبة %</th><th>التقدير</th></tr></thead><tbody>`;
+      html += `<th>المجموع</th><th>المستوى / اللون</th></tr></thead><tbody>`;
 
       sorted.forEach((stu, i) => {
         let sum = 0;
@@ -1900,138 +1968,109 @@
           sum += sc;
           const pct = (sc / (sub.max || 1)) * 100;
           const cls = colorCls(pct);
-          if (db.role === "admin") {
+          if (db.role === "admin" && mode === "both") {
             html += `<td class="${cls}">
               <input type="number" step="0.5" min="0" max="${sub.max}" value="${sc}"
                 style="width:66px;text-align:center;font-weight:700;"
                 onchange="setScore('${stu.id}','${sub.id}',this.value)" />
-              <div><small>${pct.toFixed(1)}%</small></div>
+              <div><small>${pct.toFixed(0)}%</small></div>
             </td>`;
           } else {
-            html += `<td class="${cls}">${mode === "pct" ? pct.toFixed(1) + "%" : sc}</td>`;
+            html += `<td class="${cls}">${formatDisplayByMode(sc, sub.max, mode)}</td>`;
           }
         });
         const overall = (sum / totalMax) * 100;
         const oCls = colorCls(overall);
-        const rank = overall >= 85 ? "ممتاز" : overall >= 65 ? "جيد" : overall >= 50 ? "مقبول" : "دون المستوى";
-        html += `<td class="${oCls}">${sum} / ${totalMax}</td><td class="${oCls}">${overall.toFixed(1)}%</td><td class="${oCls}">${rank}</td></tr>`;
+        const summaryCell = mode === "color" ? colorNameLabel(overall) : mode === "eval" ? evalLabel(overall) : `${overall.toFixed(1)}%`;
+        html += `<td class="${oCls}">${sum} / ${totalMax}</td><td class="${oCls}">${summaryCell}</td></tr>`;
       });
 
       html += `</tbody></table>`;
       document.getElementById("gradesTableWrap").innerHTML = html;
     }
 
-    function renderTeacherSheet() {
-      const stg = curStage();
-      const mode = document.getElementById("sheetModeSelect").value;
-      const comId = document.getElementById("sheetComSelect").value;
-      const subId = document.getElementById("sheetSubSelect").value || (stg.subjects[0] && stg.subjects[0].id);
-      const list = [...stg.students].filter((s) => comId === "ALL" || s.comId === comId).sort(cmpAr);
-      const docDate = db.setup.systemDate || todayIso();
-
-      if (mode === "combined") {
-        let ths = `<th>م</th><th>رقم الجلوس</th><th style="text-align:right;">الاسم</th><th>اللجنة</th>`;
-        stg.subjects.forEach((s) => (ths += `<th>${s.name}<br><small>(${s.max})</small></th>`));
-        ths += `<th>ملاحظات</th>`;
-        let trs = "";
-        list.forEach((stu, i) => {
-          const com = stg.committees.find((c) => c.id === stu.comId);
-          let tds = "";
-          stg.subjects.forEach(() => (tds += `<td class="blank-cell"></td>`));
-          trs += `<tr><td>${i + 1}</td><td>${stu.seat}</td><td style="text-align:right;font-weight:600;">${stu.name}</td><td>${com ? com.name : "-"}</td>${tds}<td class="blank-cell"></td></tr>`;
-        });
-        document.getElementById("teacherSheetArea").innerHTML = `
-          <div class="print-sheet">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3>ورقة رصد مجمعة للمعلمين — ${stg.titleAr}</h3>
-              <small>التاريخ: ${docDate}</small>
-            </div>
-            <table style="margin-top:10px;"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>
-            <div class="sigs-row">
-              <div>توقيع الملاحظ/الراصد:<br><span class="sig-line"></span></div>
-              <div>رئيس الكنترول:<br><span class="sig-line"></span></div>
-              <div>مدير المدرسة:<br><span class="sig-line"></span></div>
-            </div>
-          </div>`;
-      } else {
-        const sub = stg.subjects.find((x) => x.id === subId) || stg.subjects[0];
-        let trs = "";
-        list.forEach((stu, i) => {
-          const com = stg.committees.find((c) => c.id === stu.comId);
-          trs += `<tr><td>${i + 1}</td><td>${stu.seat}</td><td style="text-align:right;font-weight:600;">${stu.name}</td><td>${com ? com.name : "-"}</td><td class="blank-cell"></td><td class="blank-cell"></td></tr>`;
-        });
-        document.getElementById("teacherSheetArea").innerHTML = `
-          <div class="print-sheet">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3>ورقة رصد مادة: ${sub ? sub.name : ""} (النهاية العظمى: ${sub ? sub.max : ""}) — ${stg.titleAr}</h3>
-              <small>التاريخ: ${docDate}</small>
-            </div>
-            <table style="margin-top:10px;">
-              <thead><tr><th>م</th><th>رقم الجلوس</th><th style="text-align:right;">الاسم</th><th>اللجنة</th><th>الدرجة</th><th>ملاحظات</th></tr></thead>
-              <tbody>${trs}</tbody>
-            </table>
-            <div class="sigs-row">
-              <div>معلم المادة:<br><span class="sig-line"></span></div>
-              <div>رئيس الكنترول:<br><span class="sig-line"></span></div>
-              <div>مدير المدرسة:<br><span class="sig-line"></span></div>
-            </div>
-          </div>`;
-      }
-    }
-
     function renderSheetsBundle() {
       const stg = curStage();
+      const mode = document.getElementById("displayStyleSelect").value;
       const sorted = [...stg.students].sort(cmpAr);
       const totalMax = stg.subjects.reduce((a, s) => a + s.max, 0) || 1;
       const docDate = db.setup.systemDate || todayIso();
 
-      let sHtml = `<div class="print-sheet"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>${stg.titleAr}</strong><small>التاريخ: ${docDate}</small></div><table><thead><tr><th>م</th><th>رقم الجلوس</th><th>الاسم</th><th>اللجنة</th>`;
+      let sHtml = `<div class="print-sheet">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <div><strong>${db.setup.schoolName} — ${db.setup.directorate}</strong><br><small>${stg.titleAr}</small></div>
+          <small>التاريخ: ${docDate}</small>
+        </div>
+        <table><thead><tr><th>م</th><th>جلوس</th><th>الاسم</th><th>اللجنة</th>`;
       stg.subjects.forEach((s) => (sHtml += `<th>${s.name}</th>`));
-      sHtml += `<th>المجموع</th><th>النسبة %</th><th>الحالة</th></tr></thead><tbody>`;
+      sHtml += `<th>المجموع / العرض</th><th>الحالة</th></tr></thead><tbody>`;
+
+      let passCount = 0;
+      let highCount = 0;
       sorted.forEach((stu, i) => {
         const com = stg.committees.find((c) => c.id === stu.comId);
         const sum = stg.subjects.reduce((a, s) => a + parseFloat(stu.scores[s.id] || 0), 0);
         const pct = (sum / totalMax) * 100;
+        if (pct >= 50) passCount++;
+        if (pct >= 85) highCount++;
         const cls = colorCls(pct);
         sHtml += `<tr><td>${i + 1}</td><td>${stu.seat}</td><td>${stu.name}</td><td>${com ? com.name : "-"}</td>`;
         stg.subjects.forEach((sub) => {
           const sc = parseFloat(stu.scores[sub.id] || 0);
-          sHtml += `<td class="${colorCls((sc / (sub.max || 1)) * 100)}">${sc}</td>`;
+          sHtml += `<td class="${colorCls((sc / (sub.max || 1)) * 100)}">${formatDisplayByMode(sc, sub.max, mode)}</td>`;
         });
-        sHtml += `<td class="${cls}">${sum}/${totalMax}</td><td class="${cls}">${pct.toFixed(1)}%</td><td class="${cls}">${pct >= 50 ? "ناجح" : "متابعة"}</td></tr>`;
+        const mainVal = mode === "scores" ? `${sum}/${totalMax} (${pct.toFixed(1)}%)` : formatDisplayByMode(sum, totalMax, mode);
+        sHtml += `<td class="${cls}">${mainVal}</td><td class="${cls}">${pct >= 50 ? "ناجح" : "دعم"}</td></tr>`;
       });
-      sHtml += `</tbody></table></div>`;
+      sHtml += `</tbody></table>
+        <div class="sigs-row">
+          <div>مسؤول الكنترول:<br><span class="sig-line"></span></div>
+          <div>وكيل الشؤون:<br><span class="sig-line"></span></div>
+          <div>مدير المدرسة:<br><span class="sig-line"></span></div>
+        </div>
+      </div>`;
       document.getElementById("controlSheetArea").innerHTML = sHtml;
 
-      const subSel = document.getElementById("sheetSubSelect");
-      const prevSub = subSel.value;
-      subSel.innerHTML = stg.subjects.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
-      if (prevSub && stg.subjects.some((s) => s.id === prevSub)) subSel.value = prevSub;
+      const totalStu = sorted.length || 1;
+      document.getElementById("statsArea").innerHTML = `<div class="print-sheet">
+        <table>
+          <thead><tr><th>البند</th><th>العدد / النسبة</th></tr></thead>
+          <tbody>
+            <tr><td>إجمالي التلاميذ المقيدين</td><td>${sorted.length}</td></tr>
+            <tr><td>نسبة النجاح والاجتياز</td><td>${((passCount / totalStu) * 100).toFixed(1)}% (${passCount})</td></tr>
+            <tr><td>مؤشر الجودة (فائقو التوقعات ≥ 85%)</td><td>${((highCount / totalStu) * 100).toFixed(1)}% (${highCount})</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+
+      const ranked = [...sorted].sort((a, b) => {
+        const sa = stg.subjects.reduce((x, sub) => x + parseFloat(a.scores[sub.id] || 0), 0);
+        const sb = stg.subjects.reduce((x, sub) => x + parseFloat(b.scores[sub.id] || 0), 0);
+        return sb - sa;
+      }).slice(0, 10);
+
+      document.getElementById("topTenArea").innerHTML = `<div class="print-sheet">
+        <table>
+          <thead><tr><th>الترتيب</th><th>الاسم</th><th>جلوس</th><th>المجموع</th></tr></thead>
+          <tbody>${ranked.map((r, idx) => {
+            const tot = stg.subjects.reduce((x, sub) => x + parseFloat(r.scores[sub.id] || 0), 0);
+            return `<tr><td>${idx + 1}</td><td>${r.name}</td><td>${r.seat}</td><td>${tot} / ${totalMax}</td></tr>`;
+          }).join("")}</tbody>
+        </table>
+      </div>`;
 
       const comOptions = `<option value="ALL">جميع اللجان</option>` + stg.committees.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
-      const sheetCom = document.getElementById("sheetComSelect");
-      const prevSCom = sheetCom.value;
-      sheetCom.innerHTML = comOptions;
-      if (prevSCom) sheetCom.value = prevSCom;
-
       const seatSel = document.getElementById("seatFilterSelect");
       const prevSeat = seatSel.value;
       seatSel.innerHTML = comOptions;
       if (prevSeat) seatSel.value = prevSeat;
-
-      const invSel = document.getElementById("invigFilterSelect");
-      const prevInv = invSel.value;
-      invSel.innerHTML = stg.committees.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
-      if (prevInv && stg.committees.some((c) => c.id === prevInv)) invSel.value = prevInv;
 
       const certSel = document.getElementById("certSelect");
       const prevCert = certSel.value;
       certSel.innerHTML = sorted.map((s) => `<option value="${s.id}">${s.seat} - ${s.name}</option>`).join("");
       if (prevCert && sorted.some((s) => s.id === prevCert)) certSel.value = prevCert;
 
-      renderTeacherSheet();
       renderSeatCards();
-      renderInvigSheet();
       renderCert();
     }
 
@@ -2039,48 +2078,27 @@
       const stg = curStage();
       const comId = document.getElementById("seatFilterSelect").value;
       const list = [...stg.students].filter((s) => comId === "ALL" || s.comId === comId).sort(cmpAr);
+      const ttRows = curTimetableList().map((t) => `${t.sub} (${t.day} - ${t.start})`).join(" • ");
       let cards = `<div class="print-sheet"><div class="seat-cards-grid">`;
       list.forEach((stu) => {
         const com = stg.committees.find((c) => c.id === stu.comId);
         cards += `<div class="seat-ticket">
           <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #64748b;padding-bottom:6px;margin-bottom:6px;">
-            <small><strong>${stg.titleAr}</strong></small>
+            <small><strong>${db.setup.schoolName}</strong></small>
             <span class="seat-badge">جلوس: ${stu.seat}</span>
           </div>
           <div style="font-weight:700;margin-bottom:4px;">${stu.name}</div>
           <div style="font-size:0.78rem;color:#334155;">اللجنة: ${com ? com.name : "-"}</div>
+          ${ttRows ? `<div style="font-size:0.72rem;color:#475569;margin-top:4px;">الجدول: ${ttRows}</div>` : ""}
         </div>`;
       });
       cards += `</div></div>`;
       document.getElementById("seatCardsArea").innerHTML = cards;
     }
 
-    function renderInvigSheet() {
-      const stg = curStage();
-      const comId = document.getElementById("invigFilterSelect").value || (stg.committees[0] && stg.committees[0].id);
-      const com = stg.committees.find((c) => c.id === comId);
-      if (!com) return;
-      const list = stg.students.filter((s) => s.comId === com.id).sort(cmpAr);
-      let trs = "";
-      list.forEach((s, i) => {
-        trs += `<tr><td>${i + 1}</td><td>${s.seat}</td><td style="text-align:right;">${s.name}</td><td>حاضر / غائب</td><td><span class="sig-line"></span></td></tr>`;
-      });
-      document.getElementById("invigArea").innerHTML = `<div class="print-sheet">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3>كشف ملاحظة وتوقيعات — ${com.name}</h3>
-          <small>التاريخ: ${db.setup.systemDate || todayIso()}</small>
-        </div>
-        <table style="margin-top:10px;"><thead><tr><th>م</th><th>رقم الجلوس</th><th>الاسم</th><th>الحضور</th><th>توقيع الطالب</th></tr></thead><tbody>${trs}</tbody></table>
-        <div class="sigs-row">
-          <div>الملاحظ الأول:<br><span class="sig-line"></span></div>
-          <div>الملاحظ الثاني:<br><span class="sig-line"></span></div>
-          <div>مدير المدرسة:<br><span class="sig-line"></span></div>
-        </div>
-      </div>`;
-    }
-
     function renderCert() {
       const stg = curStage();
+      const mode = document.getElementById("displayStyleSelect").value;
       const stu = stg.students.find((s) => s.id === document.getElementById("certSelect").value) || stg.students[0];
       if (!stu) return;
       const totalMax = stg.subjects.reduce((a, s) => a + s.max, 0) || 1;
@@ -2090,18 +2108,18 @@
       stg.subjects.forEach((sub) => {
         const sc = parseFloat(stu.scores[sub.id] || 0);
         const sp = (sc / (sub.max || 1)) * 100;
-        trs += `<tr><td>${sub.name}</td><td>${sub.max}</td><td class="${colorCls(sp)}">${sc}</td><td class="${colorCls(sp)}">${sp.toFixed(1)}%</td></tr>`;
+        trs += `<tr><td>${sub.name}</td><td>${sub.max}</td><td class="${colorCls(sp)}">${formatDisplayByMode(sc, sub.max, mode)}</td></tr>`;
       });
       document.getElementById("certArea").innerHTML = `<div class="print-sheet">
         <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;">
-          <div><h3>شهادة طالب</h3><small>${stg.titleAr} — التاريخ: ${db.setup.systemDate || todayIso()}</small></div>
+          <div><h3>شهادة تقدير / بيان نتيجة</h3><small>${db.setup.schoolName} — ${stg.titleAr} — التاريخ: ${db.setup.systemDate || todayIso()}</small></div>
           <div><strong>الاسم:</strong> ${stu.name} | <strong>جلوس:</strong> ${stu.seat}</div>
         </div>
-        <table style="margin-top:10px;"><thead><tr><th>المادة</th><th>العظمى</th><th>الدرجة</th><th>النسبة %</th></tr></thead><tbody>${trs}</tbody></table>
-        <div style="margin-top:10px;font-weight:700;">المجموع: ${sum} / ${totalMax} — النسبة: ${pct.toFixed(1)}%</div>
+        <table style="margin-top:10px;"><thead><tr><th>المادة / النشاط</th><th>العظمى</th><th>النتيجة (${mode})</th></tr></thead><tbody>${trs}</tbody></table>
+        <div style="margin-top:10px;font-weight:700;">الإجمالي: ${sum} / ${totalMax} — النسبة: ${pct.toFixed(1)}%</div>
         <div class="sigs-row">
           <div>رئيس الكنترول:<br><span class="sig-line"></span></div>
-          <div>شؤون الطلاب:<br><span class="sig-line"></span></div>
+          <div>شؤون التلاميذ:<br><span class="sig-line"></span></div>
           <div>مدير المدرسة:<br><span class="sig-line"></span></div>
         </div>
       </div>`;
