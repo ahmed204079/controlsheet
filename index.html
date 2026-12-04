@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظومة الكنترول المدرسي المتكاملة - GUI</title>
+  <style>
+    :root {
+      --bg-canvas: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-elevated: #273549;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --accent: #2dd4bf;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --ok: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top App Bar */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .app-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #082f49;
+      font-size: 1rem;
+    }
+
+    .app-identity h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .app-identity span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-chip {
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--ok);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    select, input, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+      color: #fff;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.1);
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    button.accent {
+      background: #0f766e;
+      border-color: #14b8a6;
+    }
+
+    button.danger {
+      background: #991b1b;
+      border-color: #ef4444;
+    }
+
+    button.sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+
+    /* Main Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      flex: 1;
+      min-height: calc(100vh - 66px);
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-weight: 700;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+
+    .nav-item.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--primary);
+    }
+
+    /* Workspace */
+    .workspace {
+      padding: 18px 20px 36px;
+      max-width: 1480px;
+      width: 100%;
+    }
+
+    .context-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .context-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .context-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi-card .title {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-card .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--primary);
+    }
+
+    .kpi-card .sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Panels & Cards */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h2 {
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .table-box {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--primary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .g-high {
+      background: rgba(74, 222, 128, 0.16) !important;
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    .g-good {
+      background: rgba(56, 189, 248, 0.16) !important;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
+    .g-mid {
+      background: rgba(251, 191, 36, 0.16) !important;
+      color: #fde047;
+      font-weight: 600;
+    }
+
+    .g-low {
+      background: rgba(248, 113, 113, 0.18) !important;
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    .tag-ok { background: rgba(74, 222, 128, 0.16); color: var(--ok); }
+    .tag-err { background: rgba(248, 113, 113, 0.18); color: var(--danger); }
+    .tag-warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+    .tag-info { background: rgba(56, 189, 248, 0.16); color: var(--primary); }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: 9px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    .toast-ok { background: rgba(74, 222, 128, 0.14); border-color: rgba(74, 222, 128, 0.4); color: var(--ok); }
+    .toast-err { background: rgba(248, 113, 113, 0.16); border-color: rgba(248, 113, 113, 0.45); color: var(--danger); }
+    .toast-warn { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.45); color: var(--warn); }
+    .toast-info { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: var(--primary); }
+
+    .hidden { display: none !important; }
+
+    /* Printable Light Cards Inside Workspace */
+    .print-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .print-sheet th {
+      background: #e2e8f0;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+
+    .print-sheet td {
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+
+    .seat-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 12px;
+    }
+
+    .seat-ticket {
+      border: 2px solid #0f172a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      color: #0f172a;
+      break-inside: avoid;
+    }
+
+    .seat-badge {
+      background: #0f172a;
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .sig-line {
+      display: inline-block;
+      min-width: 115px;
+      border-bottom: 1px dotted #334155;
+    }
+
+    .blank-cell {
+      min-width: 78px;
+      height: 24px;
+    }
+
+    .sigs-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        border-left: none;
+        border-bottom: 1px solid var(--border);
+        flex-direction: row;
+        overflow-x: auto;
+      }
+      .nav-label { display: none; }
+      .nav-item { white-space: nowrap; width: auto; }
+    }
+
+    @media print {
+      .topbar, .sidebar, .context-bar, .kpi-grid, .no-print {
+        display: none !important;
+      }
+      body { background: #fff; color: #000; }
+      .shell { display: block; }
+      .workspace { padding: 0; max-width: 100%; }
+      .panel { background: #fff; border: none; padding: 0; }
+      .print-sheet { padding: 6px; border-radius: 0; }
+      body.size-a4 .printable-area { font-size: 11px; }
+      body.size-a3 .printable-area { font-size: 13px; }
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+
+    body.size-a3 {
+      @page {
+        size: A3 landscape;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body class="size-a4">
+
+  <header class="topbar">
+    <div class="app-identity">
+      <div class="app-logo">GUI</div>
+      <div>
+        <h1 id="mainTitle">منظومة الكنترول المدرسي — واجهة التحكم الرسومية (GUI)</h1>
+        <span id="mainSub">فرز أبجدي عربي • أوراق رصد للمعلمين • استيراد CSV • بطاقات جلوس • كشوف ملاحظة • شيتات وشهادات</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="status-chip"><span class="pulse-dot"></span><span id="autoSaveLabel">حفظ تلقائي</span></span>
+      <select id="langSelect" onchange="applyLang()">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+      </select>
+      <select id="roleSelect" onchange="applyRole()">
+        <option value="admin">أدمن / كنترول</option>
+        <option value="principal">مدير المدرسة (عرض وطباعة)</option>
+      </select>
+      <button class="ghost sm" onclick="exportJSON()">تصدير JSON</button>
+      <button class="danger sm admin-only" onclick="resetSystem()">إعادة ضبط</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar no-print">
+      <div class="nav-label">وحدات المنظومة</div>
+      <button class="nav-item active" data-sec="sec-staff" onclick="showSection('sec-staff')">
+        <span>1. المعلمون والاحتياطي والأمن</span>
+      </button>
+      <button class="nav-item" data-sec="sec-committees" onclick="showSection('sec-committees')">
+        <span>2. اللجان والأدوار والجداول</span>
+      </button>
+      <button class="nav-item" data-sec="sec-students" onclick="showSection('sec-students')">
+        <span>3. الطلاب والفرز و CSV</span>
+      </button>
+      <button class="nav-item" data-sec="sec-grades" onclick="showSection('sec-grades')">
+        <span>4. رصد الدرجات والتلوين</span>
+      </button>
+      <button class="nav-item" data-sec="sec-sheets" onclick="showSection('sec-sheets')">
+        <span>5. أوراق الرصد والشيتات والطباعة</span>
+      </button>
+    </aside>
+
+    <main class="workspace">
+      <div class="context-bar no-print">
+        <div class="context-group">
+          <label>المرحلة:</label>
+          <select id="stageSelect" onchange="refreshUI()">
+            <option value="primary">الابتدائية (قرار 151 لسنة 2026)</option>
+            <option value="prep">الإعدادية (قرار 137 / تعديل 230)</option>
+            <option value="sec">الثانوية (قرار 150 بكالوريا / 138 عام)</option>
+          </select>
+
+          <label>الفترة:</label>
+          <select id="shiftSelect" onchange="refreshUI()">
+            <option value="morning">صباحي</option>
+            <option value="evening">مسائي</option>
+          </select>
+
+          <label>النوعية:</label>
+          <select id="trackSelect" onchange="refreshUI()">
+            <option value="ar">حكومي / عربي</option>
+            <option value="lg">لغات / إنجليزي</option>
+          </select>
+        </div>
+
+        <div class="context-group">
+          <label>ورق الطباعة:</label>
+          <select id="paperSelect" onchange="changePaper()">
+            <option value="a4">A4</option>
+            <option value="a3">A3</option>
+          </select>
+          <button class="accent sm" onclick="window.print()">طباعة</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid no-print">
+        <div class="kpi-card">
+          <div class="title">إجمالي الطلاب</div>
+          <div class="value" id="kpiStudents">0</div>
+          <div class="sub">مرتبون أبجديًا</div>
+        </div>
+        <div class="kpi-card">
+          <div class="title">اللجان النشطة</div>
+          <div class="value" id="kpiCommittees">0</div>
+          <div class="sub">مباني وأدوار</div>
+        </div>
+        <div class="kpi-card">
+          <div class="title">المكلفون والاحتياطي</div>
+          <div class="value" id="kpiStaff">0</div>
+          <div class="sub" id="kpiAbsentSub">غياب: 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="title">نسبة النجاح الحالية</div>
+          <div class="value" id="kpiPassRate">0%</div>
+          <div class="sub" id="kpiAvgSub">المتوسط: 0%</div>
+        </div>
+      </div>
+
+      <div id="alertArea"></div>
+
+      <!-- SECTION 1: STAFF -->
+      <section id="sec-staff" class="sec-panel">
+        <div class="panel admin-only">
+          <div class="panel-header">
+            <h2>إضافة ملاحظ / مراقب / رئيس دور / احتياطي / أمن (فحص تعارض فوري)</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>الاسم</label><input id="inStaffName" placeholder="أ. محمود حسن" /></div>
+            <div class="field">
+              <label>الدور</label>
+              <select id="inStaffRole">
+                <option value="ملاحظ لجنة">ملاحظ لجنة</option>
+                <option value="مراقب">مراقب</option>
+                <option value="رئيس دور">رئيس دور</option>
+                <option value="احتياطي">احتياطي</option>
+                <option value="أمن">أمن</option>
+              </select>
+            </div>
+            <div class="field"><label>المبنى</label><input id="inStaffBldg" value="المبنى الرئيسي" /></div>
+            <div class="field">
+              <label>الدور</label>
+              <select id="inStaffFloor">
+                <option value="الأرضي">الأرضي</option>
+                <option value="الأول">الأول</option>
+                <option value="الثاني">الثاني</option>
+                <option value="الثالث">الثالث</option>
+              </select>
+            </div>
+            <div class="field"><label>اللجنة / النطاق</label><input id="inStaffCom" placeholder="لجنة (1)" /></div>
+            <div class="field"><label>الفترة الزمنية</label><input id="inStaffSlot" value="اليوم 1 - الفترة الأولى" /></div>
+          </div>
+          <button onclick="addStaff()">حفظ التكليف</button>
+        </div>
+
+        <div class="panel printable-area">
+          <div class="panel-header">
+            <h2>جدول التوزيع والاحتياطي والأمن ومتابعة الغياب</h2>
+          </div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>الاسم</th><th>الدور</th><th>المبنى</th><th>الدور</th>
+                  <th>اللجنة / النطاق</th><th>الفترة</th><th>الحالة</th>
+                  <th class="admin-only no-print">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="staffBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: COMMITTEES & TIMETABLE -->
+      <section id="sec-committees" class="sec-panel hidden">
+        <div class="two-col admin-only">
+          <div class="panel">
+            <div class="panel-header"><h2>إضافة لجنة</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>اسم / رقم اللجنة</label><input id="inComName" placeholder="لجنة (1)" /></div>
+              <div class="field"><label>المبنى</label><input id="inComBldg" value="المبنى الرئيسي" /></div>
+              <div class="field"><label>الدور</label><input id="inComFloor" value="الأرضي" /></div>
+              <div class="field"><label>السعة</label><input id="inComCap" type="number" value="25" min="5" max="60" /></div>
+            </div>
+            <button onclick="addCommittee()">إضافة لجنة</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2>إضافة موعد جدول امتحان</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>اليوم / التاريخ</label><input id="inTtDay" placeholder="الأحد 2027/01/10" /></div>
+              <div class="field"><label>المادة</label><input id="inTtSub" placeholder="اللغة العربية" /></div>
+              <div class="field"><label>التوقيت</label><input id="inTtTime" placeholder="09:00 - 11:00" /></div>
+              <div class="field"><label>المشرف</label><input id="inTtSup" placeholder="أ. سامي علي" /></div>
+            </div>
+            <button onclick="addTimetable()">إضافة للجدول</button>
+          </div>
+        </div>
+
+        <div class="panel printable-area">
+          <div class="panel-header"><h2>اللجان وتوزيع المباني والأدوار</h2></div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr><th>اللجنة</th><th>المبنى</th><th>الدور</th><th>السعة</th><th>الموزعون</th><th class="admin-only no-print">حذف</th></tr>
+              </thead>
+              <tbody id="comBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel printable-area">
+          <div class="panel-header"><h2>جدول الامتحانات</h2></div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr><th>#</th><th>اليوم / التاريخ</th><th>المادة</th><th>التوقيت</th><th>المشرف</th><th class="admin-only no-print">حذف</th></tr>
+              </thead>
+              <tbody id="ttBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: STUDENTS -->
+      <section id="sec-students" class="sec-panel hidden">
+        <div class="two-col admin-only">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>إضافة طالب</h2>
+              <button class="accent sm" onclick="autoSortAndAssign()">فرز أبجدي وتوزيع تلقائي</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>اسم الطالب</label><input id="inStuName" placeholder="إبراهيم أحمد / آلاء هدى" /></div>
+              <div class="field"><label>رقم الجلوس</label><input id="inStuSeat" placeholder="1005" /></div>
+              <div class="field"><label>اللجنة</label><select id="inStuCom"></select></div>
+            </div>
+            <button onclick="addStudent()">إضافة طالب</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>استيراد CSV / Excel</h2>
+              <button class="ghost sm" onclick="downloadStudentTemplate()">تحميل نموذج CSV</button>
+            </div>
+            <div class="field">
+              <label>ملف CSV (الاسم,رقم_الجلوس,اللجنة)</label>
+              <input type="file" id="inStudentCsv" accept=".csv,.txt" onchange="importStudentCsv(event)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel printable-area">
+          <div class="panel-header">
+            <h2>كشف الطلاب المرتب أبجديًا</h2>
+            <div class="context-group no-print">
+              <button class="ghost sm" onclick="exportStudentsCsv()">تصدير CSV</button>
+              <input id="stuSearchBox" placeholder="بحث..." oninput="renderStudents()" style="max-width: 190px;" />
+            </div>
+          </div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr><th>م</th><th>رقم الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>المبنى / الدور</th><th class="admin-only no-print">حذف</th></tr>
+              </thead>
+              <tbody id="stuBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: GRADES -->
+      <section id="sec-grades" class="sec-panel hidden">
+        <div class="two-col admin-only">
+          <div class="panel">
+            <div class="panel-header"><h2>إضافة مادة دراسية</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>اسم المادة</label><input id="inSubName" placeholder="العلوم" /></div>
+              <div class="field"><label>النهاية العظمى</label><input id="inSubMax" type="number" value="100" min="10" max="500" /></div>
+            </div>
+            <button onclick="addSubject()">إضافة مادة</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>استيراد درجات CSV</h2>
+              <button class="ghost sm" onclick="downloadGradesTemplate()">تحميل قالب الدرجات</button>
+            </div>
+            <div class="field">
+              <label>ملف درجات CSV</label>
+              <input type="file" id="inGradesCsv" accept=".csv,.txt" onchange="importGradesCsv(event)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel printable-area">
+          <div class="panel-header">
+            <h2>رصد الدرجات والتلوين التلقائي</h2>
+            <select id="gradeModeSelect" class="no-print" onchange="renderGrades()">
+              <option value="both">الدرجة + النسبة %</option>
+              <option value="score">الدرجة فقط</option>
+              <option value="pct">النسبة % فقط</option>
+            </select>
+          </div>
+          <div class="table-box" id="gradesTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: SHEETS & PRINTABLES -->
+      <section id="sec-sheets" class="sec-panel hidden">
+        <div class="panel">
+          <div class="panel-header no-print">
+            <h2>أوراق رصد للمعلمين (مجمعة أو مادة على حدة)</h2>
+            <div class="context-group">
+              <select id="sheetModeSelect" onchange="renderTeacherSheet()">
+                <option value="combined">ورقة مجمعة (جميع المواد)</option>
+                <option value="single">ورقة مستقلة لكل مادة</option>
+              </select>
+              <select id="sheetSubSelect" onchange="renderTeacherSheet()"></select>
+              <select id="sheetComSelect" onchange="renderTeacherSheet()"></select>
+              <button class="accent sm" onclick="window.print()">طباعة ورق الرصد</button>
+            </div>
+          </div>
+          <div id="teacherSheetArea" class="printable-area"></div>
+        </div>
+
+        <div class="panel printable-area">
+          <div class="panel-header">
+            <h2>شيت الكنترول العام</h2>
+            <div class="context-group no-print">
+              <button class="sm" onclick="printWithSize('a4')">A4</button>
+              <button class="accent sm" onclick="printWithSize('a3')">A3</button>
+            </div>
+          </div>
+          <div id="controlSheetArea"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header no-print">
+            <h2>بطاقات أرقام الجلوس</h2>
+            <div class="context-group">
+              <select id="seatFilterSelect" onchange="renderSeatCards()"></select>
+              <button class="accent sm" onclick="window.print()">طباعة البطاقات</button>
+            </div>
+          </div>
+          <div id="seatCardsArea" class="printable-area"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header no-print">
+            <h2>كشف الملاحظة والتوقيعات لكل لجنة</h2>
+            <div class="context-group">
+              <select id="invigFilterSelect" onchange="renderInvigSheet()"></select>
+              <button class="accent sm" onclick="window.print()">طباعة الكشف</button>
+            </div>
+          </div>
+          <div id="invigArea" class="printable-area"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header no-print">
+            <h2>شهادات الطلاب</h2>
+            <div class="context-group">
+              <select id="certSelect" onchange="renderCert()"></select>
+              <button class="accent sm" onclick="window.print()">طباعة الشهادة</button>
+            </div>
+          </div>
+          <div id="certArea" class="printable-area"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORE_KEY = "GUI_CONTROL_SYSTEM_V1_2026";
+
+    function normAr(text) {
+      if (!text) return "";
+      return text
+        .toString()
+        .replace(/[ً-ٰٟ]/g, "")
+        .replace(/ـ/g, "")
+        .replace(/[أإآٱا]/g, "ا")
+        .replace(/[ىي]/g, "ي")
+        .replace(/[ةه]/g, "ه")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/ء/g, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    function cmpAr(a, b) {
+      const c = normAr(a.name).localeCompare(normAr(b.name), "ar", { sensitivity: "base" });
+      return c !== 0 ? c : a.name.localeCompare(b.name, ["ar", "en"]);
+    }
+
+    const seedData = {
+      lang: "ar",
+      role: "admin",
+      stages: {
+        primary: {
+          titleAr: "المرحلة الابتدائية (قرار 151 لسنة 2026)",
+          subjects: [
+            { id: "p1", name: "اللغة العربية", max: 100 },
+            { id: "p2", name: "الرياضيات", max: 100 },
+            { id: "p3", name: "العلوم", max: 100 },
+            { id: "p4", name: "اللغة الإنجليزية", max: 100 }
+          ],
+          committees: [
+            { id: "cp1", name: "لجنة (1)", bldg: "المبنى الرئيسي", floor: "الأرضي", cap: 25 },
+            { id: "cp2", name: "لجنة (2)", bldg: "المبنى الرئيسي", floor: "الأول", cap: 25 }
+          ],
+          timetable: [
+            { day: "الأحد 2027/01/10", sub: "اللغة العربية", time: "09:00 - 10:30", sup: "أ. هدى منصور" }
+          ],
+          students: [
+            { id: "sp1", seat: "101", name: "إبراهيم أحمد محمود", comId: "cp1", scores: { p1: 92, p2: 88, p3: 86, p4: 90 } },
+            { id: "sp2", seat: "102", name: "آلاء هدى حسن", comId: "cp1", scores: { p1: 75, p2: 68, p3: 62, p4: 79 } },
+            { id: "sp3", seat: "103", name: "طه مصطفى سعيد", comId: "cp2", scores: { p1: 44, p2: 52, p3: 47, p4: 55 } }
+          ],
+          staff: [
+            { id: "stp1", shift: "morning", name: "أ. هدى منصور", role: "ملاحظ لجنة", bldg: "المبنى الرئيسي", floor: "الأرضي", com: "لجنة (1)", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
+            { id: "stp2", shift: "morning", name: "أ. طارق فؤاد", role: "احتياطي", bldg: "المبنى الرئيسي", floor: "الأرضي", com: "احتياطي عام", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
+            { id: "stp3", shift: "morning", name: "أ. عادل السيد", role: "أمن", bldg: "المبنى الرئيسي", floor: "الأرضي", com: "البوابة الرئيسية", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
+          ]
+        },
+        prep: {
+          titleAr: "المرحلة الإعدادية (قرار 137 / تعديل 230)",
+          subjects: [
+            { id: "m1", name: "اللغة العربية", max: 80 },
+            { id: "m2", name: "الرياضيات", max: 60 },
+            { id: "m3", name: "العلوم", max: 40 },
+            { id: "m4", name: "اللغة الإنجليزية", max: 60 }
+          ],
+          committees: [
+            { id: "cm1", name: "لجنة (1)", bldg: "مبنى الإعدادي", floor: "الثاني", cap: 24 }
+          ],
+          timetable: [
+            { day: "الثلاثاء 2027/01/12", sub: "اللغة العربية", time: "09:00 - 11:30", sup: "أ. سعيد نبيل" }
+          ],
+          students: [
+            { id: "sm1", seat: "201", name: "سلمى وليد عمر", comId: "cm1", scores: { m1: 74, m2: 54, m3: 36, m4: 52 } },
+            { id: "sm2", seat: "202", name: "كريم أشرف علي", comId: "cm1", scores: { m1: 58, m2: 38, m3: 24, m4: 41 } }
+          ],
+          staff: [
+            { id: "stm1", shift: "morning", name: "أ. سعيد نبيل", role: "مراقب", bldg: "مبنى الإعدادي", floor: "الثاني", com: "لجنة (1)", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
+            { id: "stm2", shift: "morning", name: "أ. دعاء مجدي", role: "احتياطي", bldg: "مبنى الإعدادي", floor: "الثاني", com: "احتياطي الدور الثاني", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
+          ]
+        },
+        sec: {
+          titleAr: "المرحلة الثانوية (قرار 150 بكالوريا / 138 عام)",
+          subjects: [
+            { id: "h1", name: "اللغة العربية", max: 80 },
+            { id: "h2", name: "اللغة الأجنبية الأولى", max: 60 },
+            { id: "h3", name: "الفيزياء", max: 60 },
+            { id: "h4", name: "الكيمياء", max: 60 }
+          ],
+          committees: [
+            { id: "ch1", name: "لجنة (1)", bldg: "مبنى الثانوي", floor: "الثالث", cap: 20 }
+          ],
+          timetable: [
+            { day: "الأربعاء 2027/01/13", sub: "الفيزياء", time: "09:00 - 12:00", sup: "أ. حسام الدين" }
+          ],
+          students: [
+            { id: "sh1", seat: "301", name: "مريم ياسر فتحي", comId: "ch1", scores: { h1: 75, h2: 56, h3: 55, h4: 52 } },
+            { id: "sh2", seat: "302", name: "عمر هاني جلال", comId: "ch1", scores: { h1: 42, h2: 35, h3: 28, h4: 30 } }
+          ],
+          staff: [
+            { id: "sth1", shift: "morning", name: "أ. حسام الدين", role: "رئيس دور", bldg: "مبنى الثانوي", floor: "الثالث", com: "الدور الثالث", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
+            { id: "sth2", shift: "morning", name: "أ. رامي صبري", role: "أمن", bldg: "مبنى الثانوي", floor: "الأرضي", com: "بوابة الثانوي", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
+          ]
+        }
+      }
+    };
+
+    let db = loadDb();
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return structuredClone(seedData);
+    }
+
+    function saveDb() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(db));
+        const t = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        document.getElementById("autoSaveLabel").textContent = `محفوظ (${t})`;
+      } catch (e) {}
+    }
+
+    function curStage() {
+      return db.stages[document.getElementById("stageSelect").value];
+    }
+
+    function pushAlert(msg, kind = "info") {
+      const area = document.getElementById("alertArea");
+      area.innerHTML = `<div class="toast toast-${kind}">${msg}</div>`;
+      setTimeout(() => {
+        if (area.innerHTML.includes(msg)) area.innerHTML = "";
+      }, 4500);
+    }
+
+    function showSection(secId) {
+      document.querySelectorAll(".sec-panel").forEach((el) => el.classList.add("hidden"));
+      document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+      document.getElementById(secId).classList.remove("hidden");
+      document.querySelector(`.nav-item[data-sec="${secId}"]`).classList.add("active");
+      refreshUI();
+    }
+
+    function applyRole() {
+      db.role = document.getElementById("roleSelect").value;
+      saveDb();
+      const readOnly = db.role === "principal";
+      document.querySelectorAll(".admin-only").forEach((el) => el.classList.toggle("hidden", readOnly));
+      refreshUI();
+    }
+
+    function applyLang() {
+      db.lang = document.getElementById("langSelect").value;
+      const en = db.lang === "en";
+      document.documentElement.dir = en ? "ltr" : "rtl";
+      document.documentElement.lang = en ? "en" : "ar";
+      document.getElementById("mainTitle").textContent = en
+        ? "School Control System — Graphical User Interface (GUI)"
+        : "منظومة الكنترول المدرسي — واجهة التحكم الرسومية (GUI)";
+      document.getElementById("mainSub").textContent = en
+        ? "Arabic Sort • Teacher Grade Sheets • CSV Import • Seat Cards • Invigilation & Certificates"
+        : "فرز أبجدي عربي • أوراق رصد للمعلمين • استيراد CSV • بطاقات جلوس • كشوف ملاحظة • شيتات وشهادات";
+      saveDb();
+      refreshUI();
+    }
+
+    function changePaper() {
+      const sz = document.getElementById("paperSelect").value;
+      document.body.classList.toggle("size-a3", sz === "a3");
+      document.body.classList.toggle("size-a4", sz !== "a3");
+    }
+
+    function printWithSize(sz) {
+      document.getElementById("paperSelect").value = sz;
+      changePaper();
+      window.print();
+    }
+
+    function parseCsv(text) {
+      const clean = text.replace(/^﻿/, "").trim();
+      if (!clean) return [];
+      const lines = clean.split(/?
+/).filter((l) => l.trim().length > 0);
+      const sep = lines[0].includes(";") ? ";" : ",";
+      return lines.map((line) => line.split(sep).map((c) => c.replace(/^"|"$/g, "").trim()));
+    }
+
+    function addStaff() {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      const shift = document.getElementById("shiftSelect").value;
+      const name = document.getElementById("inStaffName").value.trim();
+      const role = document.getElementById("inStaffRole").value;
+      const bldg = document.getElementById("inStaffBldg").value.trim() || "المبنى الرئيسي";
+      const floor = document.getElementById("inStaffFloor").value;
+      const com = document.getElementById("inStaffCom").value.trim() || "نطاق عام";
+      const slot = document.getElementById("inStaffSlot").value.trim() || "الفترة الأولى";
+      if (!name) return pushAlert("أدخل اسم العضو أولًا.", "err");
+
+      const conflict = stg.staff.find(
+        (m) => !m.absent && (m.shift || "morning") === shift && m.slot.toLowerCase() === slot.toLowerCase() && normAr(m.name) === normAr(name)
+      );
+      if (conflict) return pushAlert(`تعارض! (${name}) مكلف بالفعل في (${slot}) ضمن (${conflict.role}).`, "err");
+
+      stg.staff.push({ id: "st_" + Date.now(), shift, name, role, bldg, floor, com, slot, absent: false, rep: "" });
+      document.getElementById("inStaffName").value = "";
+      document.getElementById("inStaffCom").value = "";
+      saveDb();
+      pushAlert(`تمت إضافة (${name}) بنجاح.`, "ok");
+      renderStaff();
+      renderKpis();
+    }
+
+    function markAbsence(id) {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      const m = stg.staff.find((x) => x.id === id);
+      if (!m) return;
+      m.absent = !m.absent;
+      if (m.absent) {
+        const res = stg.staff.find(
+          (r) => r.id !== m.id && !r.absent && (r.shift || "morning") === (m.shift || "morning") && r.slot === m.slot && r.role === "احتياطي"
+        );
+        if (res) {
+          res.role = m.role;
+          res.com = m.com;
+          res.bldg = m.bldg;
+          res.floor = m.floor;
+          m.rep = res.name;
+          pushAlert(`تم تسجيل غياب (${m.name}) وتكليف البديل (${res.name}).`, "ok");
+        } else {
+          m.rep = "لا يوجد احتياطي متاح";
+          pushAlert(`تم تسجيل غياب (${m.name}) بدون احتياطي متاح في نفس الفترة.`, "warn");
+        }
+      } else {
+        m.rep = "";
+      }
+      saveDb();
+      renderStaff();
+      renderKpis();
+    }
+
+    function delStaff(id) {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      stg.staff = stg.staff.filter((x) => x.id !== id);
+      saveDb();
+      renderStaff();
+      renderKpis();
+    }
+
+    function renderStaff() {
+      const stg = curStage();
+      const shift = document.getElementById("shiftSelect").value;
+      const list = stg.staff.filter((x) => (x.shift || "morning") === shift);
+      const tbody = document.getElementById("staffBody");
+      tbody.innerHTML = "";
+      list.forEach((m, idx) => {
+        const status = m.absent
+          ? `<span class="tag tag-err">غائب</span> <span class="tag tag-warn">بديل: ${m.rep || "-"}</span>`
+          : `<span class="tag tag-ok">متواجد</span>`;
+        const act =
+          db.role === "admin"
+            ? `<td class="admin-only no-print">
+                 <button class="ghost sm" onclick="markAbsence('${m.id}')">${m.absent ? "إلغاء الغياب" : "غياب"}</button>
+                 <button class="danger sm" onclick="delStaff('${m.id}')">حذف</button>
+               </td>`
+            : "";
+        tbody.innerHTML += `<tr>
+          <td>${idx + 1}</td><td>${m.name}</td><td><span class="tag tag-info">${m.role}</span></td>
+          <td>${m.bldg}</td><td>${m.floor}</td><td>${m.com}</td><td>${m.slot}</td><td>${status}</td>${act}
+        </tr>`;
+      });
+    }
+
+    function addCommittee() {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      const name = document.getElementById("inComName").value.trim();
+      const bldg = document.getElementById("inComBldg").value.trim();
+      const floor = document.getElementById("inComFloor").value.trim();
+      const cap = parseInt(document.getElementById("inComCap").value, 10) || 25;
+      if (!name) return pushAlert("أدخل اسم اللجنة.", "err");
+      stg.committees.push({ id: "c_" + Date.now(), name, bldg, floor, cap });
+      document.getElementById("inComName").value = "";
+      saveDb();
+      refreshUI();
+    }
+
+    function delCommittee(id) {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      stg.committees = stg.committees.filter((c) => c.id !== id);
+      saveDb();
+      refreshUI();
+    }
+
+    function addTimetable() {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      const day = document.getElementById("inTtDay").value.trim();
+      const sub = document.getElementById("inTtSub").value.trim();
+      const time = document.getElementById("inTtTime").value.trim();
+      const sup = document.getElementById("inTtSup").value.trim();
+      if (!day || !sub) return pushAlert("أدخل اليوم والمادة.", "err");
+      stg.timetable.push({ day, sub, time: time || "09:00 - 11:00", sup: sup || "-" });
+      document.getElementById("inTtDay").value = "";
+      document.getElementById("inTtSub").value = "";
+      saveDb();
+      renderTimetable();
+    }
+
+    function delTimetable(i) {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      stg.timetable.splice(i, 1);
+      saveDb();
+      renderTimetable();
+    }
+
+    function renderCommittees() {
+      const stg = curStage();
+      const tbody = document.getElementById("comBody");
+      tbody.innerHTML = "";
+      stg.committees.forEach((c) => {
+        const cnt = stg.students.filter((s) => s.comId === c.id).length;
+        const del = db.role === "admin" ? `<td class="admin-only no-print"><button class="danger sm" onclick="delCommittee('${c.id}')">حذف</button></td>` : "";
+        tbody.innerHTML += `<tr>
+          <td>${c.name}</td><td>${c.bldg}</td><td>${c.floor}</td><td>${c.cap}</td>
+          <td><span class="tag ${cnt > c.cap ? "tag-err" : "tag-ok"}">${cnt} / ${c.cap}</span></td>${del}
+        </tr>`;
+      });
+    }
+
+    function renderTimetable() {
+      const stg = curStage();
+      const tbody = document.getElementById("ttBody");
+      tbody.innerHTML = "";
+      stg.timetable.forEach((r, i) => {
+        const del = db.role === "admin" ? `<td class="admin-only no-print"><button class="danger sm" onclick="delTimetable(${i})">حذف</button></td>` : "";
+        tbody.innerHTML += `<tr><td>${i + 1}</td><td>${r.day}</td><td>${r.sub}</td><td>${r.time}</td><td>${r.sup}</td>${del}</tr>`;
+      });
+    }
+
+    function syncCommitteeOptions() {
+      const stg = curStage();
+      document.getElementById("inStuCom").innerHTML = stg.committees
+        .map((c) => `<option value="${c.id}">${c.name} (${c.bldg} - ${c.floor})</option>`)
+        .join("");
+    }
+
+    function addStudent() {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      const name = document.getElementById("inStuName").value.trim();
+      const seat = document.getElementById("inStuSeat").value.trim() || String(100 + stg.students.length + 1);
+      const comId = document.getElementById("inStuCom").value || (stg.committees[0] && stg.committees[0].id);
+      if (!name) return pushAlert("أدخل اسم الطالب.", "err");
+      const scores = {};
+      stg.subjects.forEach((sub) => (scores[sub.id] = 0));
+      stg.students.push({ id: "s_" + Date.now(), seat, name, comId, scores });
+      document.getElementById("inStuName").value = "";
+      document.getElementById("inStuSeat").value = "";
+      saveDb();
+      pushAlert(`تمت إضافة الطالب (${name}).`, "ok");
+      refreshUI();
+    }
+
+    function downloadStudentTemplate() {
+      const bom = "﻿";
+      const csv = "الاسم,رقم_الجلوس,اللجنة
+إبراهيم سامي,401,لجنة (1)
+آلاء محمود,402,لجنة (1)
+هبة أحمد,403,لجنة (1)
+";
+      const blob = new Blob([bom + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "students-template.csv";
+      a.click();
+    }
+
+    function exportStudentsCsv() {
+      const stg = curStage();
+      const bom = "﻿";
+      const sorted = [...stg.students].sort(cmpAr);
+      let csv = "الاسم,رقم_الجلوس,اللجنة
+";
+      sorted.forEach((s) => {
+        const com = stg.committees.find((c) => c.id === s.comId);
+        csv += `"${s.name.replace(/"/g, '""')}","${s.seat}","${com ? com.name : ""}"
+`;
+      });
+      const blob = new Blob([bom + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "students-sorted.csv";
+      a.click();
+    }
+
+    function importStudentCsv(ev) {
+      if (db.role !== "admin") return;
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rows = parseCsv(e.target.result);
+        const stg = curStage();
+        let added = 0;
+        rows.forEach((cols, idx) => {
+          if (!cols[0]) return;
+          if (idx === 0 && (cols[0].includes("الاسم") || cols[0].toLowerCase() === "name")) return;
+          const name = cols[0];
+          const seat = cols[1] || String(400 + stg.students.length + added + 1);
+          const comMatch = stg.committees.find((c) => cols[2] && c.name.includes(cols[2]));
+          const scores = {};
+          stg.subjects.forEach((sub) => (scores[sub.id] = 0));
+          stg.students.push({
+            id: "s_" + Date.now() + "_" + added,
+            seat,
+            name,
+            comId: comMatch ? comMatch.id : (stg.committees[0] ? stg.committees[0].id : ""),
+            scores
+          });
+          added++;
+        });
+        ev.target.value = "";
+        saveDb();
+        pushAlert(`تم استيراد (${added}) طالبًا.`, "ok");
+        refreshUI();
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function autoSortAndAssign() {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      if (!stg.committees.length) return pushAlert("أضف لجنة أولًا.", "err");
+      stg.students.sort(cmpAr);
+      let idx = 0;
+      let used = 0;
+      stg.students.forEach((stu) => {
+        while (idx < stg.committees.length - 1 && used >= stg.committees[idx].cap) {
+          idx++;
+          used = 0;
+        }
+        stu.comId = stg.committees[idx].id;
+        used++;
+      });
+      saveDb();
+      pushAlert("تم الفرز الأبجدي وتوزيع الطلاب على اللجان.", "ok");
+      refreshUI();
+    }
+
+    function delStudent(id) {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      stg.students = stg.students.filter((s) => s.id !== id);
+      saveDb();
+      refreshUI();
+    }
+
+    function renderStudents() {
+      const stg = curStage();
+      const q = normAr(document.getElementById("stuSearchBox").value || "");
+      const sorted = [...stg.students].sort(cmpAr);
+      const list = q ? sorted.filter((s) => normAr(s.name).includes(q) || String(s.seat).includes(q)) : sorted;
+      const tbody = document.getElementById("stuBody");
+      tbody.innerHTML = "";
+      list.forEach((s, i) => {
+        const com = stg.committees.find((c) => c.id === s.comId);
+        const del = db.role === "admin" ? `<td class="admin-only no-print"><button class="danger sm" onclick="delStudent('${s.id}')">حذف</button></td>` : "";
+        tbody.innerHTML += `<tr>
+          <td>${i + 1}</td><td>${s.seat}</td><td>${s.name}</td>
+          <td>${com ? com.name : "-"}</td><td>${com ? `${com.bldg} / ${com.floor}` : "-"}</td>${del}
+        </tr>`;
+      });
+    }
+
+    function addSubject() {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      const name = document.getElementById("inSubName").value.trim();
+      const max = parseFloat(document.getElementById("inSubMax").value) || 100;
+      if (!name) return pushAlert("أدخل اسم المادة.", "err");
+      const id = "sub_" + Date.now();
+      stg.subjects.push({ id, name, max });
+      stg.students.forEach((s) => (s.scores[id] = 0));
+      document.getElementById("inSubName").value = "";
+      saveDb();
+      refreshUI();
+    }
+
+    function downloadGradesTemplate() {
+      const stg = curStage();
+      const bom = "﻿";
+      const sorted = [...stg.students].sort(cmpAr);
+      const head = ["رقم_الجلوس", "الاسم", ...stg.subjects.map((s) => s.name)].join(",") + "
+";
+      const body = sorted
+        .map((st) => [st.seat, `"${st.name.replace(/"/g, '""')}"`, ...stg.subjects.map((sub) => st.scores[sub.id] || 0)].join(","))
+        .join("
+");
+      const blob = new Blob([bom + head + body], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "grades-template.csv";
+      a.click();
+    }
+
+    function importGradesCsv(ev) {
+      if (db.role !== "admin") return;
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rows = parseCsv(e.target.result);
+        const stg = curStage();
+        let count = 0;
+        rows.forEach((cols, idx) => {
+          if (!cols.length) return;
+          if (idx === 0 && (cols[0].includes("جلوس") || cols[0].toLowerCase() === "seat")) return;
+          const stu = stg.students.find((s) => String(s.seat).trim() === cols[0].trim());
+          if (!stu) return;
+          const offset = cols.length > stg.subjects.length + 1 ? 2 : 1;
+          stg.subjects.forEach((sub, sIdx) => {
+            const val = parseFloat(cols[offset + sIdx]);
+            if (!isNaN(val)) {
+              stu.scores[sub.id] = Math.max(0, Math.min(sub.max, val));
+            }
+          });
+          count++;
+        });
+        ev.target.value = "";
+        saveDb();
+        pushAlert(`تم تحديث درجات (${count}) طالبًا.`, "ok");
+        refreshUI();
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function setScore(stuId, subId, val) {
+      if (db.role !== "admin") return;
+      const stg = curStage();
+      const sub = stg.subjects.find((x) => x.id === subId);
+      const stu = stg.students.find((x) => x.id === stuId);
+      if (!sub || !stu) return;
+      let num = parseFloat(val);
+      if (isNaN(num) || num < 0) num = 0;
+      if (num > sub.max) num = sub.max;
+      stu.scores[subId] = num;
+      saveDb();
+      renderGrades();
+      renderKpis();
+    }
+
+    function colorCls(pct) {
+      if (pct >= 85) return "g-high";
+      if (pct >= 65) return "g-good";
+      if (pct >= 50) return "g-mid";
+      return "g-low";
+    }
+
+    function renderGrades() {
+      const stg = curStage();
+      const mode = document.getElementById("gradeModeSelect").value;
+      const sorted = [...stg.students].sort(cmpAr);
+      const totalMax = stg.subjects.reduce((a, s) => a + s.max, 0) || 1;
+
+      let html = `<table><thead><tr><th>#</th><th>رقم الجلوس</th><th>الاسم</th>`;
+      stg.subjects.forEach((sub) => (html += `<th>${sub.name}<br><small>(${sub.max})</small></th>`));
+      html += `<th>المجموع</th><th>النسبة %</th><th>التقدير</th></tr></thead><tbody>`;
+
+      sorted.forEach((stu, i) => {
+        let sum = 0;
+        html += `<tr><td>${i + 1}</td><td>${stu.seat}</td><td>${stu.name}</td>`;
+        stg.subjects.forEach((sub) => {
+          const sc = parseFloat(stu.scores[sub.id] || 0);
+          sum += sc;
+          const pct = (sc / (sub.max || 1)) * 100;
+          const cls = colorCls(pct);
+          if (db.role === "admin") {
+            html += `<td class="${cls}">
+              <input type="number" step="0.5" min="0" max="${sub.max}" value="${sc}"
+                style="width:66px;text-align:center;font-weight:700;"
+                onchange="setScore('${stu.id}','${sub.id}',this.value)" />
+              <div><small>${pct.toFixed(1)}%</small></div>
+            </td>`;
+          } else {
+            html += `<td class="${cls}">${mode === "pct" ? pct.toFixed(1) + "%" : sc}</td>`;
+          }
+        });
+        const overall = (sum / totalMax) * 100;
+        const oCls = colorCls(overall);
+        const rank = overall >= 85 ? "ممتاز" : overall >= 65 ? "جيد" : overall >= 50 ? "مقبول" : "دون المستوى";
+        html += `<td class="${oCls}">${sum} / ${totalMax}</td><td class="${oCls}">${overall.toFixed(1)}%</td><td class="${oCls}">${rank}</td></tr>`;
+      });
+
+      html += `</tbody></table>`;
+      document.getElementById("gradesTableWrap").innerHTML = html;
+    }
+
+    function renderTeacherSheet() {
+      const stg = curStage();
+      const mode = document.getElementById("sheetModeSelect").value;
+      const comId = document.getElementById("sheetComSelect").value;
+      const subId = document.getElementById("sheetSubSelect").value || (stg.subjects[0] && stg.subjects[0].id);
+      const list = [...stg.students].filter((s) => comId === "ALL" || s.comId === comId).sort(cmpAr);
+
+      if (mode === "combined") {
+        let ths = `<th>م</th><th>رقم الجلوس</th><th style="text-align:right;">الاسم</th><th>اللجنة</th>`;
+        stg.subjects.forEach((s) => (ths += `<th>${s.name}<br><small>(${s.max})</small></th>`));
+        ths += `<th>ملاحظات</th>`;
+        let trs = "";
+        list.forEach((stu, i) => {
+          const com = stg.committees.find((c) => c.id === stu.comId);
+          let tds = "";
+          stg.subjects.forEach(() => (tds += `<td class="blank-cell"></td>`));
+          trs += `<tr><td>${i + 1}</td><td>${stu.seat}</td><td style="text-align:right;font-weight:600;">${stu.name}</td><td>${com ? com.name : "-"}</td>${tds}<td class="blank-cell"></td></tr>`;
+        });
+        document.getElementById("teacherSheetArea").innerHTML = `
+          <div class="print-sheet">
+            <h3>ورقة رصد مجمعة للمعلمين — ${stg.titleAr}</h3>
+            <table style="margin-top:10px;"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>
+            <div class="sigs-row">
+              <div>توقيع الملاحظ/الراصد:<br><span class="sig-line"></span></div>
+              <div>رئيس الكنترول:<br><span class="sig-line"></span></div>
+              <div>مدير المدرسة:<br><span class="sig-line"></span></div>
+            </div>
+          </div>`;
+      } else {
+        const sub = stg.subjects.find((x) => x.id === subId) || stg.subjects[0];
+        let trs = "";
+        list.forEach((stu, i) => {
+          const com = stg.committees.find((c) => c.id === stu.comId);
+          trs += `<tr><td>${i + 1}</td><td>${stu.seat}</td><td style="text-align:right;font-weight:600;">${stu.name}</td><td>${com ? com.name : "-"}</td><td class="blank-cell"></td><td class="blank-cell"></td></tr>`;
+        });
+        document.getElementById("teacherSheetArea").innerHTML = `
+          <div class="print-sheet">
+            <h3>ورقة رصد مادة: ${sub ? sub.name : ""} (النهاية العظمى: ${sub ? sub.max : ""}) — ${stg.titleAr}</h3>
+            <table style="margin-top:10px;">
+              <thead><tr><th>م</th><th>رقم الجلوس</th><th style="text-align:right;">الاسم</th><th>اللجنة</th><th>الدرجة</th><th>ملاحظات</th></tr></thead>
+              <tbody>${trs}</tbody>
+            </table>
+            <div class="sigs-row">
+              <div>معلم المادة:<br><span class="sig-line"></span></div>
+              <div>رئيس الكنترول:<br><span class="sig-line"></span></div>
+              <div>مدير المدرسة:<br><span class="sig-line"></span></div>
+            </div>
+          </div>`;
+      }
+    }
+
+    function renderSheetsBundle() {
+      const stg = curStage();
+      const sorted = [...stg.students].sort(cmpAr);
+      const totalMax = stg.subjects.reduce((a, s) => a + s.max, 0) || 1;
+
+      let sHtml = `<div class="print-sheet"><table><thead><tr><th>م</th><th>رقم الجلوس</th><th>الاسم</th><th>اللجنة</th>`;
+      stg.subjects.forEach((s) => (sHtml += `<th>${s.name}</th>`));
+      sHtml += `<th>المجموع</th><th>النسبة %</th><th>الحالة</th></tr></thead><tbody>`;
+      sorted.forEach((stu, i) => {
+        const com = stg.committees.find((c) => c.id === stu.comId);
+        const sum = stg.subjects.reduce((a, s) => a + parseFloat(stu.scores[s.id] || 0), 0);
+        const pct = (sum / totalMax) * 100;
+        const cls = colorCls(pct);
+        sHtml += `<tr><td>${i + 1}</td><td>${stu.seat}</td><td>${stu.name}</td><td>${com ? com.name : "-"}</td>`;
+        stg.subjects.forEach((sub) => {
+          const sc = parseFloat(stu.scores[sub.id] || 0);
+          sHtml += `<td class="${colorCls((sc / (sub.max || 1)) * 100)}">${sc}</td>`;
+        });
+        sHtml += `<td class="${cls}">${sum}/${totalMax}</td><td class="${cls}">${pct.toFixed(1)}%</td><td class="${cls}">${pct >= 50 ? "ناجح" : "متابعة"}</td></tr>`;
+      });
+      sHtml += `</tbody></table></div>`;
+      document.getElementById("controlSheetArea").innerHTML = sHtml;
+
+      const subSel = document.getElementById("sheetSubSelect");
+      const prevSub = subSel.value;
+      subSel.innerHTML = stg.subjects.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+      if (prevSub && stg.subjects.some((s) => s.id === prevSub)) subSel.value = prevSub;
+
+      const comOptions = `<option value="ALL">جميع اللجان</option>` + stg.committees.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+      const sheetCom = document.getElementById("sheetComSelect");
+      const prevSCom = sheetCom.value;
+      sheetCom.innerHTML = comOptions;
+      if (prevSCom) sheetCom.value = prevSCom;
+
+      const seatSel = document.getElementById("seatFilterSelect");
+      const prevSeat = seatSel.value;
+      seatSel.innerHTML = comOptions;
+      if (prevSeat) seatSel.value = prevSeat;
+
+      const invSel = document.getElementById("invigFilterSelect");
+      const prevInv = invSel.value;
+      invSel.innerHTML = stg.committees.map((c) => `<option value="${c.id}">${c.name} (${c.bldg} - ${c.floor})</option>`).join("");
+      if (prevInv && stg.committees.some((c) => c.id === prevInv)) invSel.value = prevInv;
+
+      const certSel = document.getElementById("certSelect");
+      const prevCert = certSel.value;
+      certSel.innerHTML = sorted.map((s) => `<option value="${s.id}">${s.seat} - ${s.name}</option>`).join("");
+      if (prevCert && sorted.some((s) => s.id === prevCert)) certSel.value = prevCert;
+
+      renderTeacherSheet();
+      renderSeatCards();
+      renderInvigSheet();
+      renderCert();
+    }
+
+    function renderSeatCards() {
+      const stg = curStage();
+      const comId = document.getElementById("seatFilterSelect").value;
+      const list = [...stg.students].filter((s) => comId === "ALL" || s.comId === comId).sort(cmpAr);
+      let cards = `<div class="print-sheet"><div class="seat-cards-grid">`;
+      list.forEach((stu) => {
+        const com = stg.committees.find((c) => c.id === stu.comId);
+        cards += `<div class="seat-ticket">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #64748b;padding-bottom:6px;margin-bottom:6px;">
+            <small><strong>${stg.titleAr}</strong></small>
+            <span class="seat-badge">جلوس: ${stu.seat}</span>
+          </div>
+          <div style="font-weight:700;margin-bottom:4px;">${stu.name}</div>
+          <div style="font-size:0.78rem;color:#334155;">اللجنة: ${com ? com.name : "-"} | ${com ? com.bldg : ""} (${com ? com.floor : ""})</div>
+        </div>`;
+      });
+      cards += `</div></div>`;
+      document.getElementById("seatCardsArea").innerHTML = cards;
+    }
+
+    function renderInvigSheet() {
+      const stg = curStage();
+      const comId = document.getElementById("invigFilterSelect").value || (stg.committees[0] && stg.committees[0].id);
+      const com = stg.committees.find((c) => c.id === comId);
+      if (!com) return;
+      const list = stg.students.filter((s) => s.comId === com.id).sort(cmpAr);
+      let trs = "";
+      list.forEach((s, i) => {
+        trs += `<tr><td>${i + 1}</td><td>${s.seat}</td><td style="text-align:right;">${s.name}</td><td>حاضر / غائب</td><td><span class="sig-line"></span></td></tr>`;
+      });
+      document.getElementById("invigArea").innerHTML = `<div class="print-sheet">
+        <h3>كشف ملاحظة وتوقيعات — ${com.name} (${com.bldg} - ${com.floor})</h3>
+        <table style="margin-top:10px;"><thead><tr><th>م</th><th>رقم الجلوس</th><th>الاسم</th><th>الحضور</th><th>توقيع الطالب</th></tr></thead><tbody>${trs}</tbody></table>
+        <div class="sigs-row">
+          <div>الملاحظ الأول:<br><span class="sig-line"></span></div>
+          <div>الملاحظ الثاني:<br><span class="sig-line"></span></div>
+          <div>مدير المدرسة:<br><span class="sig-line"></span></div>
+        </div>
+      </div>`;
+    }
+
+    function renderCert() {
+      const stg = curStage();
+      const stu = stg.students.find((s) => s.id === document.getElementById("certSelect").value) || stg.students[0];
+      if (!stu) return;
+      const totalMax = stg.subjects.reduce((a, s) => a + s.max, 0) || 1;
+      const sum = stg.subjects.reduce((a, s) => a + parseFloat(stu.scores[s.id] || 0), 0);
+      const pct = (sum / totalMax) * 100;
+      let trs = "";
+      stg.subjects.forEach((sub) => {
+        const sc = parseFloat(stu.scores[sub.id] || 0);
+        const sp = (sc / (sub.max || 1)) * 100;
+        trs += `<tr><td>${sub.name}</td><td>${sub.max}</td><td class="${colorCls(sp)}">${sc}</td><td class="${colorCls(sp)}">${sp.toFixed(1)}%</td></tr>`;
+      });
+      document.getElementById("certArea").innerHTML = `<div class="print-sheet">
+        <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;">
+          <div><h3>شهادة طالب</h3><small>${stg.titleAr}</small></div>
+          <div><strong>الاسم:</strong> ${stu.name} | <strong>جلوس:</strong> ${stu.seat}</div>
+        </div>
+        <table style="margin-top:10px;"><thead><tr><th>المادة</th><th>العظمى</th><th>الدرجة</th><th>النسبة %</th></tr></thead><tbody>${trs}</tbody></table>
+        <div style="margin-top:10px;font-weight:700;">المجموع: ${sum} / ${totalMax} — النسبة: ${pct.toFixed(1)}%</div>
+        <div class="sigs-row">
+          <div>رئيس الكنترول:<br><span class="sig-line"></span></div>
+          <div>شؤون الطلاب:<br><span class="sig-line"></span></div>
+          <div>مدير المدرسة:<br><span class="sig-line"></span></div>
+        </div>
+      </div>`;
+    }
+
+    function renderKpis() {
+      const stg = curStage();
+      const shift = document.getElementById("shiftSelect").value;
+      const staffList = stg.staff.filter((x) => (x.shift || "morning") === shift);
+      const absentCnt = staffList.filter((x) => x.absent).length;
+      const totalMax = stg.subjects.reduce((a, s) => a + s.max, 0) || 1;
+      let pass = 0;
+      let sumPct = 0;
+      stg.students.forEach((s) => {
+        const tot = stg.subjects.reduce((a, sub) => a + parseFloat(s.scores[sub.id] || 0), 0);
+        const pct = (tot / totalMax) * 100;
+        sumPct += pct;
+        if (pct >= 50) pass++;
+      });
+      document.getElementById("kpiStudents").textContent = stg.students.length;
+      document.getElementById("kpiCommittees").textContent = stg.committees.length;
+      document.getElementById("kpiStaff").textContent = staffList.length;
+      document.getElementById("kpiAbsentSub").textContent = `غياب: ${absentCnt}`;
+      document.getElementById("kpiPassRate").textContent = stg.students.length ? ((pass / stg.students.length) * 100).toFixed(1) + "%" : "0%";
+      document.getElementById("kpiAvgSub").textContent = "المتوسط: " + (stg.students.length ? (sumPct / stg.students.length).toFixed(1) + "%" : "0%");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "school-control-gui-backup.json";
+      a.click();
+    }
+
+    function resetSystem() {
+      if (!confirm("استعادة البيانات الافتراضية؟")) return;
+      db = structuredClone(seedData);
+      saveDb();
+      refreshUI();
+      pushAlert("تمت إعادة الضبط.", "ok");
+    }
+
+    function refreshUI() {
+      syncCommitteeOptions();
+      renderStaff();
+      renderCommittees();
+      renderTimetable();
+      renderStudents();
+      renderGrades();
+      renderSheetsBundle();
+      renderKpis();
+      saveDb();
+    }
+
+    document.getElementById("langSelect").value = db.lang || "ar";
+    document.getElementById("roleSelect").value = db.role || "admin";
+    applyLang();
+    applyRole();
+    refreshUI();
+  </script>
+</body>
+</html>
