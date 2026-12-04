@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منظومة الكنترول المدرسي المتكاملة - GUI</title>
+  <title>منظومة الكنترول المدرسي المتكاملة</title>
   <style>
     :root {
       --bg-canvas: #0f172a;
@@ -64,7 +64,7 @@
       place-items: center;
       font-weight: 800;
       color: #082f49;
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
     .app-identity h1 {
@@ -285,7 +285,7 @@
 
     .two-col {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 16px;
     }
 
@@ -385,7 +385,6 @@
 
     .hidden { display: none !important; }
 
-    /* Auth Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -529,7 +528,6 @@
 </head>
 <body class="size-a4">
 
-  <!-- Password Modal -->
   <div id="authModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 id="authTitle">تسجيل الدخول</h3>
@@ -548,15 +546,16 @@
 
   <header class="topbar">
     <div class="app-identity">
-      <div class="app-logo">GUI</div>
+      <div class="app-logo">الكنترول</div>
       <div>
-        <h1 id="mainTitle">منظومة الكنترول المدرسي — واجهة التحكم الرسومية (GUI)</h1>
-        <span id="mainSub">فرز أبجدي عربي • أوراق رصد للمعلمين • استيراد CSV • بطاقات جلوس • كشوف ملاحظة • شيتات وشهادات</span>
+        <h1 id="mainTitle">منظومة الكنترول المدرسي المتكاملة</h1>
+        <span id="mainSub">تأسيس المباني والأدوار والفصول • جداول (ترم أول / ثاني / دور ثاني) • فترتان وتداخل المراحل • فرز أبجدي وطباعة</span>
       </div>
     </div>
 
     <div class="topbar-actions">
       <span class="status-chip"><span class="pulse-dot"></span><span id="autoSaveLabel">حفظ تلقائي</span></span>
+      <span class="status-chip" id="sysDateBadge">التاريخ: —</span>
       <select id="langSelect" onchange="applyLang()">
         <option value="ar">العربية</option>
         <option value="en">English</option>
@@ -566,7 +565,6 @@
         <option value="principal">مدير المدرسة (عرض وطباعة)</option>
       </select>
       <button class="ghost sm admin-only" onclick="openChangePasswordsPrompt()">تغيير كلمات المرور</button>
-      <button class="ghost sm" onclick="exportJSON()">تصدير JSON</button>
       <button class="danger sm admin-only" onclick="resetSystem()">إعادة ضبط</button>
     </div>
   </header>
@@ -574,11 +572,14 @@
   <div class="shell">
     <aside class="sidebar no-print">
       <div class="nav-label">وحدات المنظومة</div>
-      <button class="nav-item active" data-sec="sec-staff" onclick="showSection('sec-staff')">
-        <span>1. المعلمون والاحتياطي والأمن</span>
+      <button class="nav-item active" data-sec="sec-setup" onclick="showSection('sec-setup')">
+        <span>0. تأسيس المباني والفصول والتواريخ</span>
       </button>
       <button class="nav-item" data-sec="sec-committees" onclick="showSection('sec-committees')">
-        <span>2. اللجان والأدوار والجداول</span>
+        <span>1. جداول الامتحانات واللجان</span>
+      </button>
+      <button class="nav-item" data-sec="sec-staff" onclick="showSection('sec-staff')">
+        <span>2. المعلمون والاحتياطي والأمن</span>
       </button>
       <button class="nav-item" data-sec="sec-students" onclick="showSection('sec-students')">
         <span>3. الطلاب والفرز و CSV</span>
@@ -599,6 +600,13 @@
             <option value="primary">الابتدائية (قرار 151 لسنة 2026)</option>
             <option value="prep">الإعدادية (قرار 137 / تعديل 230)</option>
             <option value="sec">الثانوية (قرار 150 بكالوريا / 138 عام)</option>
+          </select>
+
+          <label>الدور / الترم:</label>
+          <select id="termSelect" onchange="refreshUI()">
+            <option value="term1">الترم الأول</option>
+            <option value="term2">الترم الثاني</option>
+            <option value="second_round">الدور الثاني (ملاحق)</option>
           </select>
 
           <label>الفترة:</label>
@@ -631,9 +639,9 @@
           <div class="sub">مرتبون أبجديًا</div>
         </div>
         <div class="kpi-card">
-          <div class="title">اللجان النشطة</div>
+          <div class="title">الفصول / اللجان النشطة</div>
           <div class="value" id="kpiCommittees">0</div>
-          <div class="sub">مباني وأدوار</div>
+          <div class="sub" id="kpiBuildingsSub">المباني: 0</div>
         </div>
         <div class="kpi-card">
           <div class="title">المكلفون والاحتياطي</div>
@@ -649,8 +657,157 @@
 
       <div id="alertArea"></div>
 
-      <!-- SECTION 1: STAFF -->
-      <section id="sec-staff" class="sec-panel">
+      <!-- SECTION 0: SETUP BUILDINGS, FLOORS, ROOMS & DATES -->
+      <section id="sec-setup" class="sec-panel">
+        <div class="panel admin-only">
+          <div class="panel-header">
+            <h2>تأسيس التواريخ والفاصل الزمني بين المواد</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>تاريخ اليوم (قابل للتعديل)</label>
+              <input type="date" id="cfgSystemDate" onchange="saveSetupDates()" />
+            </div>
+            <div class="field">
+              <label>بداية انعقاد الامتحانات</label>
+              <input type="date" id="cfgExamStart" onchange="saveSetupDates()" />
+            </div>
+            <div class="field">
+              <label>نهاية انعقاد الامتحانات</label>
+              <input type="date" id="cfgExamEnd" onchange="saveSetupDates()" />
+            </div>
+            <div class="field">
+              <label>الفاصل الزمني الثابت بين مواد اليوم (دقيقة)</label>
+              <input type="number" id="cfgGapMinutes" min="0" max="180" step="5" value="30" onchange="saveSetupDates()" />
+            </div>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);">
+            يُستخدم تاريخ اليوم في الكشوف والشهادات، ويُطبّق الفاصل الزمني الثابت (الافتراضي 30 دقيقة) تلقائيًا عند إضافة أكثر من مادة في نفس اليوم بنفس الفترة.
+          </p>
+        </div>
+
+        <div class="panel admin-only">
+          <div class="panel-header">
+            <h2>تأسيس المباني والأدوار وعدد الفصول في كل دور</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>اسم المبنى (مثال: مبنى أ / مبنى ب)</label>
+              <input id="inBldgName" placeholder="مبنى أ" />
+            </div>
+            <div class="field">
+              <label>عدد الأدوار في المبنى</label>
+              <input type="number" id="inBldgFloors" min="1" max="10" value="3" />
+            </div>
+            <div class="field">
+              <label>عدد الفصول في كل دور</label>
+              <input type="number" id="inBldgRoomsPerFloor" min="1" max="30" value="4" />
+            </div>
+            <div class="field">
+              <label>سعة الفصل / اللجنة (طالب)</label>
+              <input type="number" id="inBldgRoomCap" min="5" max="60" value="25" />
+            </div>
+          </div>
+          <button onclick="addBuildingStructure()">إضافة المبنى وتوليد الفصول/اللجان تلقائيًا</button>
+        </div>
+
+        <div class="panel printable-area">
+          <div class="panel-header">
+            <h2>هيكل المباني والأدوار والفصول المؤسسة</h2>
+          </div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>المبنى</th>
+                  <th>عدد الأدوار</th>
+                  <th>فصول كل دور</th>
+                  <th>إجمالي الفصول</th>
+                  <th>سعة الفصل</th>
+                  <th class="admin-only no-print">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="buildingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 1: TIMETABLES & COMMITTEES -->
+      <section id="sec-committees" class="sec-panel hidden">
+        <div class="two-col admin-only">
+          <div class="panel">
+            <div class="panel-header"><h2>إضافة لجنة / فصل يدويًا</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>اسم / رقم اللجنة أو الفصل</label><input id="inComName" placeholder="مبنى أ - الدور 1 - فصل 1" /></div>
+              <div class="field"><label>المبنى</label><select id="inComBldg" onchange="syncFloorSelect('inComBldg','inComFloor')"></select></div>
+              <div class="field"><label>الدور</label><select id="inComFloor"></select></div>
+              <div class="field"><label>السعة</label><input id="inComCap" type="number" value="25" min="5" max="60" /></div>
+            </div>
+            <button onclick="addCommittee()">إضافة لجنة</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2>إضافة مادة لجدول الامتحانات (حسب المرحلة والدور)</h2></div>
+            <div class="form-grid">
+              <div class="field"><label>تاريخ اليوم</label><input type="date" id="inTtDay" /></div>
+              <div class="field"><label>المادة</label><input id="inTtSub" placeholder="اللغة العربية" /></div>
+              <div class="field">
+                <label>الفترة</label>
+                <select id="inTtShift">
+                  <option value="morning">صباحي</option>
+                  <option value="evening">مسائي</option>
+                </select>
+              </div>
+              <div class="field"><label>وقت البداية</label><input type="time" id="inTtStart" value="09:00" /></div>
+              <div class="field"><label>مدة الامتحان (دقيقة)</label><input type="number" id="inTtDur" min="30" max="300" step="15" value="120" /></div>
+              <div class="field"><label>المبنى</label><select id="inTtBldg"></select></div>
+              <div class="field"><label>المشرف</label><input id="inTtSup" placeholder="أ. سامي علي" /></div>
+            </div>
+            <button onclick="addTimetable()">إضافة للجدول وضبط الفواصل</button>
+          </div>
+        </div>
+
+        <div class="panel printable-area">
+          <div class="panel-header"><h2>اللجان والفصول وتوزيع المباني والأدوار</h2></div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr><th>اللجنة / الفصل</th><th>المبنى</th><th>الدور</th><th>السعة</th><th>الموزعون</th><th class="admin-only no-print">حذف</th></tr>
+              </thead>
+              <tbody id="comBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel printable-area">
+          <div class="panel-header">
+            <h2 id="ttHeading">جدول الامتحانات</h2>
+          </div>
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>تاريخ اليوم</th>
+                  <th>الفترة</th>
+                  <th>المادة</th>
+                  <th>من - إلى (بفاصل ثابت)</th>
+                  <th>المبنى</th>
+                  <th>المشرف</th>
+                  <th>مشاركة / تداخل</th>
+                  <th class="admin-only no-print">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="ttBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: STAFF -->
+      <section id="sec-staff" class="sec-panel hidden">
         <div class="panel admin-only">
           <div class="panel-header">
             <h2>إضافة ملاحظ / مراقب / رئيس دور / احتياطي / أمن (فحص تعارض فوري)</h2>
@@ -658,7 +815,7 @@
           <div class="form-grid">
             <div class="field"><label>الاسم</label><input id="inStaffName" placeholder="أ. محمود حسن" /></div>
             <div class="field">
-              <label>الدور</label>
+              <label>الدور الوظيفي</label>
               <select id="inStaffRole">
                 <option value="ملاحظ لجنة">ملاحظ لجنة</option>
                 <option value="مراقب">مراقب</option>
@@ -667,17 +824,9 @@
                 <option value="أمن">أمن</option>
               </select>
             </div>
-            <div class="field"><label>المبنى</label><input id="inStaffBldg" value="المبنى الرئيسي" /></div>
-            <div class="field">
-              <label>الدور</label>
-              <select id="inStaffFloor">
-                <option value="الأرضي">الأرضي</option>
-                <option value="الأول">الأول</option>
-                <option value="الثاني">الثاني</option>
-                <option value="الثالث">الثالث</option>
-              </select>
-            </div>
-            <div class="field"><label>اللجنة / النطاق</label><input id="inStaffCom" placeholder="لجنة (1)" /></div>
+            <div class="field"><label>المبنى</label><select id="inStaffBldg" onchange="syncFloorSelect('inStaffBldg','inStaffFloor')"></select></div>
+            <div class="field"><label>الدور</label><select id="inStaffFloor"></select></div>
+            <div class="field"><label>اللجنة / النطاق</label><input id="inStaffCom" placeholder="مبنى أ - الدور 1 - فصل 1" /></div>
             <div class="field"><label>الفترة الزمنية</label><input id="inStaffSlot" value="اليوم 1 - الفترة الأولى" /></div>
           </div>
           <button onclick="addStaff()">حفظ التكليف</button>
@@ -702,57 +851,6 @@
         </div>
       </section>
 
-      <!-- SECTION 2: COMMITTEES & TIMETABLE -->
-      <section id="sec-committees" class="sec-panel hidden">
-        <div class="two-col admin-only">
-          <div class="panel">
-            <div class="panel-header"><h2>إضافة لجنة</h2></div>
-            <div class="form-grid">
-              <div class="field"><label>اسم / رقم اللجنة</label><input id="inComName" placeholder="لجنة (1)" /></div>
-              <div class="field"><label>المبنى</label><input id="inComBldg" value="المبنى الرئيسي" /></div>
-              <div class="field"><label>الدور</label><input id="inComFloor" value="الأرضي" /></div>
-              <div class="field"><label>السعة</label><input id="inComCap" type="number" value="25" min="5" max="60" /></div>
-            </div>
-            <button onclick="addCommittee()">إضافة لجنة</button>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header"><h2>إضافة موعد جدول امتحان</h2></div>
-            <div class="form-grid">
-              <div class="field"><label>اليوم / التاريخ</label><input id="inTtDay" placeholder="الأحد 2027/01/10" /></div>
-              <div class="field"><label>المادة</label><input id="inTtSub" placeholder="اللغة العربية" /></div>
-              <div class="field"><label>التوقيت</label><input id="inTtTime" placeholder="09:00 - 11:00" /></div>
-              <div class="field"><label>المشرف</label><input id="inTtSup" placeholder="أ. سامي علي" /></div>
-            </div>
-            <button onclick="addTimetable()">إضافة للجدول</button>
-          </div>
-        </div>
-
-        <div class="panel printable-area">
-          <div class="panel-header"><h2>اللجان وتوزيع المباني والأدوار</h2></div>
-          <div class="table-box">
-            <table>
-              <thead>
-                <tr><th>اللجنة</th><th>المبنى</th><th>الدور</th><th>السعة</th><th>الموزعون</th><th class="admin-only no-print">حذف</th></tr>
-              </thead>
-              <tbody id="comBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="panel printable-area">
-          <div class="panel-header"><h2>جدول الامتحانات</h2></div>
-          <div class="table-box">
-            <table>
-              <thead>
-                <tr><th>#</th><th>اليوم / التاريخ</th><th>المادة</th><th>التوقيت</th><th>المشرف</th><th class="admin-only no-print">حذف</th></tr>
-              </thead>
-              <tbody id="ttBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
       <!-- SECTION 3: STUDENTS -->
       <section id="sec-students" class="sec-panel hidden">
         <div class="two-col admin-only">
@@ -764,7 +862,7 @@
             <div class="form-grid">
               <div class="field"><label>اسم الطالب</label><input id="inStuName" placeholder="إبراهيم أحمد / آلاء هدى" /></div>
               <div class="field"><label>رقم الجلوس</label><input id="inStuSeat" placeholder="1005" /></div>
-              <div class="field"><label>اللجنة</label><select id="inStuCom"></select></div>
+              <div class="field"><label>اللجنة / الفصل</label><select id="inStuCom"></select></div>
             </div>
             <button onclick="addStudent()">إضافة طالب</button>
           </div>
@@ -792,7 +890,7 @@
           <div class="table-box">
             <table>
               <thead>
-                <tr><th>م</th><th>رقم الجلوس</th><th>اسم الطالب</th><th>اللجنة</th><th>المبنى / الدور</th><th class="admin-only no-print">حذف</th></tr>
+                <tr><th>م</th><th>رقم الجلوس</th><th>الاسم</th><th>اللجنة / الفصل</th><th>المبنى / الدور</th><th class="admin-only no-print">حذف</th></tr>
               </thead>
               <tbody id="stuBody"></tbody>
             </table>
@@ -903,11 +1001,19 @@
   </div>
 
   <script>
-    const STORE_KEY = "GUI_CONTROL_SYSTEM_V2_2026";
+    const STORE_KEY = "SCHOOL_CONTROL_SYSTEM_V3_2026";
     let pendingTargetRole = null;
 
     function cloneObj(obj) {
       return JSON.parse(JSON.stringify(obj));
+    }
+
+    function todayIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     }
 
     function normAr(text) {
@@ -931,12 +1037,35 @@
       return c !== 0 ? c : a.name.localeCompare(b.name, ["ar", "en"]);
     }
 
+    function timeToMin(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return 540;
+      const [h, m] = hhmm.split(":").map(Number);
+      return (isNaN(h) ? 9 : h) * 60 + (isNaN(m) ? 0 : m);
+    }
+
+    function minToTime(mins) {
+      const clamped = ((mins % 1440) + 1440) % 1440;
+      const h = String(Math.floor(clamped / 60)).padStart(2, "0");
+      const m = String(clamped % 60).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
     const seedData = {
       lang: "ar",
       role: "admin",
       passwords: {
         admin: "Admin@2026",
         principal: "Principal@2026"
+      },
+      setup: {
+        systemDate: todayIso(),
+        examStart: "2027-01-10",
+        examEnd: "2027-01-24",
+        gapMinutes: 30,
+        buildings: [
+          { id: "b_a", name: "مبنى أ", floors: 3, roomsPerFloor: 3, roomCap: 25 },
+          { id: "b_b", name: "مبنى ب", floors: 2, roomsPerFloor: 3, roomCap: 25 }
+        ]
       },
       stages: {
         primary: {
@@ -948,21 +1077,30 @@
             { id: "p4", name: "اللغة الإنجليزية", max: 100 }
           ],
           committees: [
-            { id: "cp1", name: "لجنة (1)", bldg: "المبنى الرئيسي", floor: "الأرضي", cap: 25 },
-            { id: "cp2", name: "لجنة (2)", bldg: "المبنى الرئيسي", floor: "الأول", cap: 25 }
+            { id: "cp1", name: "مبنى أ - الدور 1 - فصل 1", bldg: "مبنى أ", floor: "الدور 1", cap: 25 },
+            { id: "cp2", name: "مبنى أ - الدور 2 - فصل 1", bldg: "مبنى أ", floor: "الدور 2", cap: 25 }
           ],
-          timetable: [
-            { day: "الأحد 2027/01/10", sub: "اللغة العربية", time: "09:00 - 10:30", sup: "أ. هدى منصور" }
-          ],
+          timetables: {
+            term1: [
+              { day: "2027-01-10", shift: "morning", sub: "اللغة العربية", start: "09:00", dur: 120, bldg: "مبنى أ", sup: "أ. هدى منصور" },
+              { day: "2027-01-10", shift: "morning", sub: "التربية الدينية", start: "11:30", dur: 90, bldg: "مبنى أ", sup: "أ. هدى منصور" }
+            ],
+            term2: [
+              { day: "2027-05-10", shift: "morning", sub: "الرياضيات", start: "09:00", dur: 120, bldg: "مبنى أ", sup: "أ. طارق فؤاد" }
+            ],
+            second_round: [
+              { day: "2027-07-15", shift: "morning", sub: "اللغة العربية (دور ثاني)", start: "09:00", dur: 120, bldg: "مبنى أ", sup: "أ. هدى منصور" }
+            ]
+          },
           students: [
             { id: "sp1", seat: "101", name: "إبراهيم أحمد محمود", comId: "cp1", scores: { p1: 92, p2: 88, p3: 86, p4: 90 } },
             { id: "sp2", seat: "102", name: "آلاء هدى حسن", comId: "cp1", scores: { p1: 75, p2: 68, p3: 62, p4: 79 } },
             { id: "sp3", seat: "103", name: "طه مصطفى سعيد", comId: "cp2", scores: { p1: 44, p2: 52, p3: 47, p4: 55 } }
           ],
           staff: [
-            { id: "stp1", shift: "morning", name: "أ. هدى منصور", role: "ملاحظ لجنة", bldg: "المبنى الرئيسي", floor: "الأرضي", com: "لجنة (1)", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
-            { id: "stp2", shift: "morning", name: "أ. طارق فؤاد", role: "احتياطي", bldg: "المبنى الرئيسي", floor: "الأرضي", com: "احتياطي عام", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
-            { id: "stp3", shift: "morning", name: "أ. عادل السيد", role: "أمن", bldg: "المبنى الرئيسي", floor: "الأرضي", com: "البوابة الرئيسية", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
+            { id: "stp1", shift: "morning", name: "أ. هدى منصور", role: "ملاحظ لجنة", bldg: "مبنى أ", floor: "الدور 1", com: "مبنى أ - الدور 1 - فصل 1", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
+            { id: "stp2", shift: "morning", name: "أ. طارق فؤاد", role: "احتياطي", bldg: "مبنى أ", floor: "الدور 1", com: "احتياطي عام", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
+            { id: "stp3", shift: "morning", name: "أ. عادل السيد", role: "أمن", bldg: "مبنى أ", floor: "الدور 1", com: "البوابة الرئيسية", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
           ]
         },
         prep: {
@@ -974,18 +1112,22 @@
             { id: "m4", name: "اللغة الإنجليزية", max: 60 }
           ],
           committees: [
-            { id: "cm1", name: "لجنة (1)", bldg: "مبنى الإعدادي", floor: "الثاني", cap: 24 }
+            { id: "cm1", name: "مبنى أ - الدور 2 - فصل 2", bldg: "مبنى أ", floor: "الدور 2", cap: 24 }
           ],
-          timetable: [
-            { day: "الثلاثاء 2027/01/12", sub: "اللغة العربية", time: "09:00 - 11:30", sup: "أ. سعيد نبيل" }
-          ],
+          timetables: {
+            term1: [
+              { day: "2027-01-10", shift: "evening", sub: "اللغة العربية", start: "14:00", dur: 150, bldg: "مبنى أ", sup: "أ. سعيد نبيل" }
+            ],
+            term2: [],
+            second_round: []
+          },
           students: [
             { id: "sm1", seat: "201", name: "سلمى وليد عمر", comId: "cm1", scores: { m1: 74, m2: 54, m3: 36, m4: 52 } },
             { id: "sm2", seat: "202", name: "كريم أشرف علي", comId: "cm1", scores: { m1: 58, m2: 38, m3: 24, m4: 41 } }
           ],
           staff: [
-            { id: "stm1", shift: "morning", name: "أ. سعيد نبيل", role: "مراقب", bldg: "مبنى الإعدادي", floor: "الثاني", com: "لجنة (1)", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
-            { id: "stm2", shift: "morning", name: "أ. دعاء مجدي", role: "احتياطي", bldg: "مبنى الإعدادي", floor: "الثاني", com: "احتياطي الدور الثاني", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
+            { id: "stm1", shift: "morning", name: "أ. سعيد نبيل", role: "مراقب", bldg: "مبنى أ", floor: "الدور 2", com: "مبنى أ - الدور 2 - فصل 2", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
+            { id: "stm2", shift: "morning", name: "أ. دعاء مجدي", role: "احتياطي", bldg: "مبنى أ", floor: "الدور 2", com: "احتياطي الدور الثاني", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
           ]
         },
         sec: {
@@ -997,18 +1139,22 @@
             { id: "h4", name: "الكيمياء", max: 60 }
           ],
           committees: [
-            { id: "ch1", name: "لجنة (1)", bldg: "مبنى الثانوي", floor: "الثالث", cap: 20 }
+            { id: "ch1", name: "مبنى ب - الدور 1 - فصل 1", bldg: "مبنى ب", floor: "الدور 1", cap: 20 }
           ],
-          timetable: [
-            { day: "الأربعاء 2027/01/13", sub: "الفيزياء", time: "09:00 - 12:00", sup: "أ. حسام الدين" }
-          ],
+          timetables: {
+            term1: [
+              { day: "2027-01-12", shift: "morning", sub: "الفيزياء", start: "09:00", dur: 180, bldg: "مبنى ب", sup: "أ. حسام الدين" }
+            ],
+            term2: [],
+            second_round: []
+          },
           students: [
             { id: "sh1", seat: "301", name: "مريم ياسر فتحي", comId: "ch1", scores: { h1: 75, h2: 56, h3: 55, h4: 52 } },
             { id: "sh2", seat: "302", name: "عمر هاني جلال", comId: "ch1", scores: { h1: 42, h2: 35, h3: 28, h4: 30 } }
           ],
           staff: [
-            { id: "sth1", shift: "morning", name: "أ. حسام الدين", role: "رئيس دور", bldg: "مبنى الثانوي", floor: "الثالث", com: "الدور الثالث", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
-            { id: "sth2", shift: "morning", name: "أ. رامي صبري", role: "أمن", bldg: "مبنى الثانوي", floor: "الأرضي", com: "بوابة الثانوي", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
+            { id: "sth1", shift: "morning", name: "أ. حسام الدين", role: "رئيس دور", bldg: "مبنى ب", floor: "الدور 1", com: "الدور الأول", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" },
+            { id: "sth2", shift: "morning", name: "أ. رامي صبري", role: "أمن", bldg: "مبنى ب", floor: "الدور 1", com: "بوابة المبنى ب", slot: "اليوم 1 - الفترة الأولى", absent: false, rep: "" }
           ]
         }
       }
@@ -1022,6 +1168,20 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!parsed.passwords) parsed.passwords = cloneObj(seedData.passwords);
+          if (!parsed.setup) parsed.setup = cloneObj(seedData.setup);
+          if (!parsed.setup.systemDate) parsed.setup.systemDate = todayIso();
+          if (typeof parsed.setup.gapMinutes !== "number") parsed.setup.gapMinutes = 30;
+          if (!Array.isArray(parsed.setup.buildings)) parsed.setup.buildings = cloneObj(seedData.setup.buildings);
+          Object.keys(seedData.stages).forEach((k) => {
+            if (!parsed.stages[k]) parsed.stages[k] = cloneObj(seedData.stages[k]);
+            if (!parsed.stages[k].timetables) {
+              parsed.stages[k].timetables = {
+                term1: Array.isArray(parsed.stages[k].timetable) ? parsed.stages[k].timetable : [],
+                term2: [],
+                second_round: []
+              };
+            }
+          });
           return parsed;
         }
       } catch (e) {}
@@ -1033,11 +1193,23 @@
         localStorage.setItem(STORE_KEY, JSON.stringify(db));
         const t = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
         document.getElementById("autoSaveLabel").textContent = `محفوظ (${t})`;
+        document.getElementById("sysDateBadge").textContent = `التاريخ: ${db.setup.systemDate || todayIso()}`;
       } catch (e) {}
     }
 
     function curStage() {
       return db.stages[document.getElementById("stageSelect").value];
+    }
+
+    function curTerm() {
+      return document.getElementById("termSelect").value;
+    }
+
+    function curTimetableList() {
+      const stg = curStage();
+      const term = curTerm();
+      if (!stg.timetables[term]) stg.timetables[term] = [];
+      return stg.timetables[term];
     }
 
     function pushAlert(msg, kind = "info") {
@@ -1130,11 +1302,11 @@
       document.documentElement.dir = en ? "ltr" : "rtl";
       document.documentElement.lang = en ? "en" : "ar";
       document.getElementById("mainTitle").textContent = en
-        ? "School Control System — Graphical User Interface (GUI)"
-        : "منظومة الكنترول المدرسي — واجهة التحكم الرسومية (GUI)";
+        ? "Integrated School Control System"
+        : "منظومة الكنترول المدرسي المتكاملة";
       document.getElementById("mainSub").textContent = en
-        ? "Arabic Sort • Teacher Grade Sheets • CSV Import • Seat Cards • Invigilation & Certificates"
-        : "فرز أبجدي عربي • أوراق رصد للمعلمين • استيراد CSV • بطاقات جلوس • كشوف ملاحظة • شيتات وشهادات";
+        ? "Buildings & Rooms Setup • Term 1 / Term 2 / 2nd Round • Shifts & Stage Overlap • Sort & Print"
+        : "تأسيس المباني والأدوار والفصول • جداول (ترم أول / ثاني / دور ثاني) • فترتان وتداخل المراحل • فرز أبجدي وطباعة";
       saveDb();
       refreshUI();
     }
@@ -1151,6 +1323,220 @@
       window.print();
     }
 
+    function syncSetupInputs() {
+      document.getElementById("cfgSystemDate").value = db.setup.systemDate || todayIso();
+      document.getElementById("cfgExamStart").value = db.setup.examStart || "";
+      document.getElementById("cfgExamEnd").value = db.setup.examEnd || "";
+      document.getElementById("cfgGapMinutes").value = db.setup.gapMinutes ?? 30;
+      if (!document.getElementById("inTtDay").value) {
+        document.getElementById("inTtDay").value = db.setup.examStart || db.setup.systemDate || todayIso();
+      }
+    }
+
+    function saveSetupDates() {
+      if (db.role !== "admin") return;
+      db.setup.systemDate = document.getElementById("cfgSystemDate").value || todayIso();
+      db.setup.examStart = document.getElementById("cfgExamStart").value || "";
+      db.setup.examEnd = document.getElementById("cfgExamEnd").value || "";
+      const gap = parseInt(document.getElementById("cfgGapMinutes").value, 10);
+      db.setup.gapMinutes = isNaN(gap) || gap < 0 ? 30 : gap;
+      saveDb();
+      pushAlert("تم حفظ التواريخ والفاصل الزمني الثابت.", "ok");
+    }
+
+    function addBuildingStructure() {
+      if (db.role !== "admin") return;
+      const name = document.getElementById("inBldgName").value.trim();
+      const floors = Math.max(1, parseInt(document.getElementById("inBldgFloors").value, 10) || 1);
+      const roomsPerFloor = Math.max(1, parseInt(document.getElementById("inBldgRoomsPerFloor").value, 10) || 1);
+      const roomCap = Math.max(5, parseInt(document.getElementById("inBldgRoomCap").value, 10) || 25);
+      if (!name) return pushAlert("أدخل اسم المبنى (مثل: مبنى أ أو مبنى ب).", "err");
+
+      const bId = "b_" + Date.now();
+      db.setup.buildings.push({ id: bId, name, floors, roomsPerFloor, roomCap });
+
+      const stg = curStage();
+      for (let f = 1; f <= floors; f++) {
+        for (let r = 1; r <= roomsPerFloor; r++) {
+          const roomLabel = `${name} - الدور ${f} - فصل ${r}`;
+          const exists = stg.committees.some((c) => c.name === roomLabel);
+          if (!exists) {
+            stg.committees.push({
+              id: `c_${Date.now()}_${f}_${r}`,
+              name: roomLabel,
+              bldg: name,
+              floor: `الدور ${f}`,
+              cap: roomCap
+            });
+          }
+        }
+      }
+
+      document.getElementById("inBldgName").value = "";
+      saveDb();
+      pushAlert(`تم تأسيس (${name}) بعدد (${floors}) أدوار و(${floors * roomsPerFloor}) فصلًا للمرحلة الحالية.`, "ok");
+      refreshUI();
+    }
+
+    function delBuilding(bId) {
+      if (db.role !== "admin") return;
+      db.setup.buildings = db.setup.buildings.filter((b) => b.id !== bId);
+      saveDb();
+      refreshUI();
+    }
+
+    function renderBuildings() {
+      const tbody = document.getElementById("buildingsBody");
+      tbody.innerHTML = "";
+      db.setup.buildings.forEach((b, idx) => {
+        const totalRooms = b.floors * b.roomsPerFloor;
+        const del = db.role === "admin"
+          ? `<td class="admin-only no-print"><button class="danger sm" onclick="delBuilding('${b.id}')">حذف</button></td>`
+          : "";
+        tbody.innerHTML += `<tr>
+          <td>${idx + 1}</td>
+          <td><strong>${b.name}</strong></td>
+          <td>${b.floors}</td>
+          <td>${b.roomsPerFloor}</td>
+          <td><span class="tag tag-info">${totalRooms} فصل</span></td>
+          <td>${b.roomCap}</td>
+          ${del}
+        </tr>`;
+      });
+    }
+
+    function syncBuildingAndFloorSelects() {
+      const bNames = db.setup.buildings.map((b) => b.name);
+      const opts = bNames.length
+        ? bNames.map((n) => `<option value="${n}">${n}</option>`).join("")
+        : `<option value="المبنى الرئيسي">المبنى الرئيسي</option>`;
+
+      ["inComBldg", "inStaffBldg", "inTtBldg"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = opts;
+        if (prev && [...el.options].some((o) => o.value === prev)) el.value = prev;
+      });
+
+      syncFloorSelect("inComBldg", "inComFloor");
+      syncFloorSelect("inStaffBldg", "inStaffFloor");
+    }
+
+    function syncFloorSelect(bldgSelectId, floorSelectId) {
+      const bEl = document.getElementById(bldgSelectId);
+      const fEl = document.getElementById(floorSelectId);
+      if (!bEl || !fEl) return;
+      const bObj = db.setup.buildings.find((b) => b.name === bEl.value);
+      const count = bObj ? bObj.floors : 3;
+      const prev = fEl.value;
+      let html = "";
+      for (let i = 1; i <= count; i++) {
+        html += `<option value="الدور ${i}">الدور ${i}</option>`;
+      }
+      fEl.innerHTML = html;
+      if (prev && [...fEl.options].some((o) => o.value === prev)) fEl.value = prev;
+    }
+
+    function normalizeTimetableDay(list, day, shift) {
+      const gap = db.setup.gapMinutes ?? 30;
+      const sameDayShift = list
+        .filter((r) => r.day === day && (r.shift || "morning") === shift)
+        .sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+
+      for (let i = 1; i < sameDayShift.length; i++) {
+        const prev = sameDayShift[i - 1];
+        const cur = sameDayShift[i];
+        const prevEnd = timeToMin(prev.start) + (parseInt(prev.dur, 10) || 90);
+        const minAllowedStart = prevEnd + gap;
+        if (timeToMin(cur.start) < minAllowedStart) {
+          cur.start = minToTime(minAllowedStart);
+        }
+      }
+    }
+
+    function addTimetable() {
+      if (db.role !== "admin") return;
+      const day = document.getElementById("inTtDay").value || db.setup.systemDate || todayIso();
+      const sub = document.getElementById("inTtSub").value.trim();
+      const shift = document.getElementById("inTtShift").value;
+      const start = document.getElementById("inTtStart").value || "09:00";
+      const dur = parseInt(document.getElementById("inTtDur").value, 10) || 120;
+      const bldg = document.getElementById("inTtBldg").value || "مبنى أ";
+      const sup = document.getElementById("inTtSup").value.trim() || "-";
+      if (!sub) return pushAlert("أدخل اسم المادة.", "err");
+
+      const list = curTimetableList();
+      list.push({ day, shift, sub, start, dur, bldg, sup });
+      normalizeTimetableDay(list, day, shift);
+
+      document.getElementById("inTtSub").value = "";
+      saveDb();
+      pushAlert(`تمت إضافة (${sub}) وتطبيق فاصل زمني ثابت (${db.setup.gapMinutes ?? 30} دقيقة) لمواد نفس اليوم.`, "ok");
+      renderTimetable();
+    }
+
+    function delTimetable(i) {
+      if (db.role !== "admin") return;
+      const list = curTimetableList();
+      list.splice(i, 1);
+      saveDb();
+      renderTimetable();
+    }
+
+    function getStageOverlapNote(day, shift, bldg, curStageKey, curTermKey) {
+      const notes = [];
+      Object.keys(db.stages).forEach((sKey) => {
+        const stgObj = db.stages[sKey];
+        const rows = (stgObj.timetables && stgObj.timetables[curTermKey]) || [];
+        rows.forEach((r) => {
+          if (r.day === day && (r.shift || "morning") === shift) {
+            if (sKey !== curStageKey) {
+              notes.push(`تداخل مرحلة: ${stgObj.titleAr.split(" ")[0]} (${r.sub})`);
+            }
+            if (r.bldg === bldg && sKey !== curStageKey) {
+              notes.push(`نفس المبنى (${bldg})`);
+            }
+          }
+        });
+      });
+      return notes.length ? `<span class="tag tag-warn">${notes.join(" • ")}</span>` : `<span class="tag tag-ok">منفرد</span>`;
+    }
+
+    function renderTimetable() {
+      const term = curTerm();
+      const termLabel = term === "term1" ? "الترم الأول" : term === "term2" ? "الترم الثاني" : "الدور الثاني (ملاحق)";
+      document.getElementById("ttHeading").textContent = `جدول الامتحانات — ${curStage().titleAr} — ${termLabel}`;
+
+      const list = [...curTimetableList()].sort((a, b) => {
+        if (a.day !== b.day) return a.day.localeCompare(b.day);
+        return timeToMin(a.start) - timeToMin(b.start);
+      });
+
+      const tbody = document.getElementById("ttBody");
+      tbody.innerHTML = "";
+      list.forEach((r, i) => {
+        const startMin = timeToMin(r.start);
+        const endStr = minToTime(startMin + (parseInt(r.dur, 10) || 90));
+        const shiftTxt = (r.shift || "morning") === "morning" ? "صباحي" : "مسائي";
+        const overlap = getStageOverlapNote(r.day, r.shift || "morning", r.bldg, document.getElementById("stageSelect").value, term);
+        const del = db.role === "admin"
+          ? `<td class="admin-only no-print"><button class="danger sm" onclick="delTimetable(${i})">حذف</button></td>`
+          : "";
+        tbody.innerHTML += `<tr>
+          <td>${i + 1}</td>
+          <td>${r.day}</td>
+          <td><span class="tag tag-info">${shiftTxt}</span></td>
+          <td><strong>${r.sub}</strong></td>
+          <td>${r.start} - ${endStr} <small>(${r.dur || 90} د)</small></td>
+          <td>${r.bldg || "-"}</td>
+          <td>${r.sup}</td>
+          <td>${overlap}</td>
+          ${del}
+        </tr>`;
+      });
+    }
+
     function parseCsv(text) {
       const clean = text.replace(/^\uFEFF/, "").trim();
       if (!clean) return [];
@@ -1165,8 +1551,8 @@
       const shift = document.getElementById("shiftSelect").value;
       const name = document.getElementById("inStaffName").value.trim();
       const role = document.getElementById("inStaffRole").value;
-      const bldg = document.getElementById("inStaffBldg").value.trim() || "المبنى الرئيسي";
-      const floor = document.getElementById("inStaffFloor").value;
+      const bldg = document.getElementById("inStaffBldg").value || "مبنى أ";
+      const floor = document.getElementById("inStaffFloor").value || "الدور 1";
       const com = document.getElementById("inStaffCom").value.trim() || "نطاق عام";
       const slot = document.getElementById("inStaffSlot").value.trim() || "الفترة الأولى";
       if (!name) return pushAlert("أدخل اسم العضو أولًا.", "err");
@@ -1251,10 +1637,10 @@
       if (db.role !== "admin") return;
       const stg = curStage();
       const name = document.getElementById("inComName").value.trim();
-      const bldg = document.getElementById("inComBldg").value.trim();
-      const floor = document.getElementById("inComFloor").value.trim();
+      const bldg = document.getElementById("inComBldg").value;
+      const floor = document.getElementById("inComFloor").value;
       const cap = parseInt(document.getElementById("inComCap").value, 10) || 25;
-      if (!name) return pushAlert("أدخل اسم اللجنة.", "err");
+      if (!name) return pushAlert("أدخل اسم اللجنة أو الفصل.", "err");
       stg.committees.push({ id: "c_" + Date.now(), name, bldg, floor, cap });
       document.getElementById("inComName").value = "";
       saveDb();
@@ -1267,29 +1653,6 @@
       stg.committees = stg.committees.filter((c) => c.id !== id);
       saveDb();
       refreshUI();
-    }
-
-    function addTimetable() {
-      if (db.role !== "admin") return;
-      const stg = curStage();
-      const day = document.getElementById("inTtDay").value.trim();
-      const sub = document.getElementById("inTtSub").value.trim();
-      const time = document.getElementById("inTtTime").value.trim();
-      const sup = document.getElementById("inTtSup").value.trim();
-      if (!day || !sub) return pushAlert("أدخل اليوم والمادة.", "err");
-      stg.timetable.push({ day, sub, time: time || "09:00 - 11:00", sup: sup || "-" });
-      document.getElementById("inTtDay").value = "";
-      document.getElementById("inTtSub").value = "";
-      saveDb();
-      renderTimetable();
-    }
-
-    function delTimetable(i) {
-      if (db.role !== "admin") return;
-      const stg = curStage();
-      stg.timetable.splice(i, 1);
-      saveDb();
-      renderTimetable();
     }
 
     function renderCommittees() {
@@ -1306,20 +1669,12 @@
       });
     }
 
-    function renderTimetable() {
-      const stg = curStage();
-      const tbody = document.getElementById("ttBody");
-      tbody.innerHTML = "";
-      stg.timetable.forEach((r, i) => {
-        const del = db.role === "admin" ? `<td class="admin-only no-print"><button class="danger sm" onclick="delTimetable(${i})">حذف</button></td>` : "";
-        tbody.innerHTML += `<tr><td>${i + 1}</td><td>${r.day}</td><td>${r.sub}</td><td>${r.time}</td><td>${r.sup}</td>${del}</tr>`;
-      });
-    }
-
     function syncCommitteeOptions() {
       const stg = curStage();
-      document.getElementById("inStuCom").innerHTML = stg.committees
-        .map((c) => `<option value="${c.id}">${c.name} (${c.bldg} - ${c.floor})</option>`)
+      const sel = document.getElementById("inStuCom");
+      if (!sel) return;
+      sel.innerHTML = stg.committees
+        .map((c) => `<option value="${c.id}">${c.name}</option>`)
         .join("");
     }
 
@@ -1342,7 +1697,7 @@
 
     function downloadStudentTemplate() {
       const bom = "\uFEFF";
-      const csv = "الاسم,رقم_الجلوس,اللجنة\nإبراهيم سامي,401,لجنة (1)\nآلاء محمود,402,لجنة (1)\nهبة أحمد,403,لجنة (1)\n";
+      const csv = "الاسم,رقم_الجلوس,اللجنة\nإبراهيم سامي,401,مبنى أ - الدور 1 - فصل 1\nآلاء محمود,402,مبنى أ - الدور 1 - فصل 1\nهبة أحمد,403,مبنى أ - الدور 1 - فصل 1\n";
       const blob = new Blob([bom + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1403,7 +1758,7 @@
     function autoSortAndAssign() {
       if (db.role !== "admin") return;
       const stg = curStage();
-      if (!stg.committees.length) return pushAlert("أضف لجنة أولًا.", "err");
+      if (!stg.committees.length) return pushAlert("أضف مبنى أو لجنة أولًا.", "err");
       stg.students.sort(cmpAr);
       let idx = 0;
       let used = 0;
@@ -1416,7 +1771,7 @@
         used++;
       });
       saveDb();
-      pushAlert("تم الفرز الأبجدي وتوزيع الطلاب على اللجان.", "ok");
+      pushAlert("تم الفرز الأبجدي وتوزيع الطلاب على الفصول/اللجان.", "ok");
       refreshUI();
     }
 
@@ -1572,6 +1927,7 @@
       const comId = document.getElementById("sheetComSelect").value;
       const subId = document.getElementById("sheetSubSelect").value || (stg.subjects[0] && stg.subjects[0].id);
       const list = [...stg.students].filter((s) => comId === "ALL" || s.comId === comId).sort(cmpAr);
+      const docDate = db.setup.systemDate || todayIso();
 
       if (mode === "combined") {
         let ths = `<th>م</th><th>رقم الجلوس</th><th style="text-align:right;">الاسم</th><th>اللجنة</th>`;
@@ -1586,7 +1942,10 @@
         });
         document.getElementById("teacherSheetArea").innerHTML = `
           <div class="print-sheet">
-            <h3>ورقة رصد مجمعة للمعلمين — ${stg.titleAr}</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3>ورقة رصد مجمعة للمعلمين — ${stg.titleAr}</h3>
+              <small>التاريخ: ${docDate}</small>
+            </div>
             <table style="margin-top:10px;"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>
             <div class="sigs-row">
               <div>توقيع الملاحظ/الراصد:<br><span class="sig-line"></span></div>
@@ -1603,7 +1962,10 @@
         });
         document.getElementById("teacherSheetArea").innerHTML = `
           <div class="print-sheet">
-            <h3>ورقة رصد مادة: ${sub ? sub.name : ""} (النهاية العظمى: ${sub ? sub.max : ""}) — ${stg.titleAr}</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3>ورقة رصد مادة: ${sub ? sub.name : ""} (النهاية العظمى: ${sub ? sub.max : ""}) — ${stg.titleAr}</h3>
+              <small>التاريخ: ${docDate}</small>
+            </div>
             <table style="margin-top:10px;">
               <thead><tr><th>م</th><th>رقم الجلوس</th><th style="text-align:right;">الاسم</th><th>اللجنة</th><th>الدرجة</th><th>ملاحظات</th></tr></thead>
               <tbody>${trs}</tbody>
@@ -1621,8 +1983,9 @@
       const stg = curStage();
       const sorted = [...stg.students].sort(cmpAr);
       const totalMax = stg.subjects.reduce((a, s) => a + s.max, 0) || 1;
+      const docDate = db.setup.systemDate || todayIso();
 
-      let sHtml = `<div class="print-sheet"><table><thead><tr><th>م</th><th>رقم الجلوس</th><th>الاسم</th><th>اللجنة</th>`;
+      let sHtml = `<div class="print-sheet"><div style="display:flex;justify-content:space-between;margin-bottom:8px;"><strong>${stg.titleAr}</strong><small>التاريخ: ${docDate}</small></div><table><thead><tr><th>م</th><th>رقم الجلوس</th><th>الاسم</th><th>اللجنة</th>`;
       stg.subjects.forEach((s) => (sHtml += `<th>${s.name}</th>`));
       sHtml += `<th>المجموع</th><th>النسبة %</th><th>الحالة</th></tr></thead><tbody>`;
       sorted.forEach((stu, i) => {
@@ -1658,7 +2021,7 @@
 
       const invSel = document.getElementById("invigFilterSelect");
       const prevInv = invSel.value;
-      invSel.innerHTML = stg.committees.map((c) => `<option value="${c.id}">${c.name} (${c.bldg} - ${c.floor})</option>`).join("");
+      invSel.innerHTML = stg.committees.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
       if (prevInv && stg.committees.some((c) => c.id === prevInv)) invSel.value = prevInv;
 
       const certSel = document.getElementById("certSelect");
@@ -1685,7 +2048,7 @@
             <span class="seat-badge">جلوس: ${stu.seat}</span>
           </div>
           <div style="font-weight:700;margin-bottom:4px;">${stu.name}</div>
-          <div style="font-size:0.78rem;color:#334155;">اللجنة: ${com ? com.name : "-"} | ${com ? com.bldg : ""} (${com ? com.floor : ""})</div>
+          <div style="font-size:0.78rem;color:#334155;">اللجنة: ${com ? com.name : "-"}</div>
         </div>`;
       });
       cards += `</div></div>`;
@@ -1703,7 +2066,10 @@
         trs += `<tr><td>${i + 1}</td><td>${s.seat}</td><td style="text-align:right;">${s.name}</td><td>حاضر / غائب</td><td><span class="sig-line"></span></td></tr>`;
       });
       document.getElementById("invigArea").innerHTML = `<div class="print-sheet">
-        <h3>كشف ملاحظة وتوقيعات — ${com.name} (${com.bldg} - ${com.floor})</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>كشف ملاحظة وتوقيعات — ${com.name}</h3>
+          <small>التاريخ: ${db.setup.systemDate || todayIso()}</small>
+        </div>
         <table style="margin-top:10px;"><thead><tr><th>م</th><th>رقم الجلوس</th><th>الاسم</th><th>الحضور</th><th>توقيع الطالب</th></tr></thead><tbody>${trs}</tbody></table>
         <div class="sigs-row">
           <div>الملاحظ الأول:<br><span class="sig-line"></span></div>
@@ -1728,7 +2094,7 @@
       });
       document.getElementById("certArea").innerHTML = `<div class="print-sheet">
         <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;">
-          <div><h3>شهادة طالب</h3><small>${stg.titleAr}</small></div>
+          <div><h3>شهادة طالب</h3><small>${stg.titleAr} — التاريخ: ${db.setup.systemDate || todayIso()}</small></div>
           <div><strong>الاسم:</strong> ${stu.name} | <strong>جلوس:</strong> ${stu.seat}</div>
         </div>
         <table style="margin-top:10px;"><thead><tr><th>المادة</th><th>العظمى</th><th>الدرجة</th><th>النسبة %</th></tr></thead><tbody>${trs}</tbody></table>
@@ -1757,18 +2123,11 @@
       });
       document.getElementById("kpiStudents").textContent = stg.students.length;
       document.getElementById("kpiCommittees").textContent = stg.committees.length;
+      document.getElementById("kpiBuildingsSub").textContent = `المباني: ${db.setup.buildings.length}`;
       document.getElementById("kpiStaff").textContent = staffList.length;
       document.getElementById("kpiAbsentSub").textContent = `غياب: ${absentCnt}`;
       document.getElementById("kpiPassRate").textContent = stg.students.length ? ((pass / stg.students.length) * 100).toFixed(1) + "%" : "0%";
       document.getElementById("kpiAvgSub").textContent = "المتوسط: " + (stg.students.length ? (sumPct / stg.students.length).toFixed(1) + "%" : "0%");
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "school-control-gui-backup.json";
-      a.click();
     }
 
     function resetSystem() {
@@ -1781,7 +2140,10 @@
     }
 
     function refreshUI() {
+      syncSetupInputs();
+      syncBuildingAndFloorSelects();
       syncCommitteeOptions();
+      renderBuildings();
       renderStaff();
       renderCommittees();
       renderTimetable();
